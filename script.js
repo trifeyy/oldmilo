@@ -1230,6 +1230,30 @@ const PLAYLIST = [
   });
   document.querySelectorAll('[data-cmdk]').forEach((b) => b.addEventListener('click', openCmdk));
 
+  // 22. miloPack: elegir color del pack
+  const packShow = document.getElementById('packShow');
+  if (packShow) {
+    const items = document.getElementById('packItems');
+    const dl = document.getElementById('packDl');
+    packShow.querySelectorAll('[data-pack]').forEach((b) => b.addEventListener('click', () => {
+      if (b.getAttribute('aria-checked') === 'true') return;
+      const id = b.dataset.pack, name = b.dataset.name;
+      packShow.querySelectorAll('[data-pack]').forEach((x) => x.setAttribute('aria-checked', x === b));
+      packShow.style.setProperty('--pk', b.dataset.rgb);
+      items.classList.add('is-swap');
+      setTimeout(() => {
+        items.src = `/milopack/vista/${id}.png`;
+        items.onload = () => items.classList.remove('is-swap');
+      }, 180);
+      document.getElementById('packName').textContent = `miloPack ${name}`;
+      document.getElementById('packDlText').textContent = L(`Descargar miloPack ${name}`, `Download miloPack ${name}`);
+      document.getElementById('packSize').textContent = b.dataset.size;
+      dl.href = `/milopack/descargas/miloPack-${id}-32x.zip`;
+      dl.setAttribute('download', `miloPack ${name} [32x].zip`);
+      dl.dataset.goatcounterClick = `descarga-milopack-${id}`;
+    }));
+  }
+
   // 21. Discord + Spotify (Lanyard)
   const widget = document.querySelector('[data-lanyard]');
   if (!widget) return;
@@ -1278,6 +1302,7 @@ const PLAYLIST = [
     document.dispatchEvent(new CustomEvent('om:song', { detail: { from: 'lanyard', url: null } }));
     clearInterval(progressTimer);
     pill.classList.remove('is-playing');
+    pill.tabIndex = -1; pill.setAttribute('aria-hidden', 'true');
     pill.href = CONFIG.spotifyProfile;
     cover.src = defaultCover;
     label.textContent = 'Spotify';
@@ -1309,6 +1334,7 @@ const PLAYLIST = [
     if (!d.listening_to_spotify || !d.spotify) return setSpotifyIdle();
     const s = d.spotify;
     pill.classList.add('is-playing');
+    pill.removeAttribute('tabindex'); pill.removeAttribute('aria-hidden');
     document.dispatchEvent(new CustomEvent('om:song', { detail: { from: 'lanyard', url: s.album_art_url } }));
     pill.href = `https://open.spotify.com/track/${s.track_id}`;
     cover.src = s.album_art_url || defaultCover;
@@ -1376,4 +1402,5 @@ const PLAYLIST = [
 
   poll();
   connect();
+
 })();

@@ -3601,3 +3601,64 @@ button.wall-preview { display: block; width: 100%; padding: 0; border: 0; cursor
   .stage > .card-border-wrap { zoom: 1.4; }
   .dialog, .cmdk-panel { scale: 1.4; }
 }
+
+/* Spotify solo aparece cuando suena algo */
+.spotify-pill.live-row {
+  max-height: 80px; overflow: hidden;
+  transition: max-height 0.5s var(--expo), padding 0.5s var(--expo), margin 0.5s var(--expo), opacity 0.35s ease, border-color 0.3s ease, background 0.3s ease;
+}
+.spotify-pill.live-row:not(.is-playing) {
+  max-height: 0; padding-top: 0; padding-bottom: 0; margin-bottom: -8px;
+  opacity: 0; border-width: 0; pointer-events: none;
+}
+
+/* Setup: siempre de dos en dos, sin huecos */
+.gear-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gear-grid > .gear-card.is-wide { grid-column: 1 / -1; }
+
+/* =========================================================
+   MILOPACK: vista del pack y colores
+   ========================================================= */
+.pack-show {
+  --pk: 235, 57, 32;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 30px 18px 20px; margin-bottom: 20px;
+  border-radius: 16px; border: 1px solid var(--glass-border);
+  background:
+    radial-gradient(circle at 50% 38%, rgba(var(--pk), 0.22), transparent 60%),
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 18px 18px,
+    #0b0c10;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  transition: background 0.5s ease;
+}
+.pack-show::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.05) 50%, transparent 60%);
+  transform: translateX(-100%); animation: soon-shine 5s ease-in-out infinite;
+}
+.pack-items {
+  width: min(100%, 340px); height: auto;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 18px rgba(var(--pk), 0.35));
+  transition: opacity 0.18s ease, transform 0.35s var(--spring);
+}
+.pack-items.is-swap { opacity: 0; transform: translateY(6px) scale(0.97); }
+.pack-name { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--text-main); }
+.pack-res {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 10px; letter-spacing: 1px;
+  padding: 3px 7px; border-radius: 6px; color: rgb(var(--pk)); background: rgba(var(--pk), 0.12); border: 1px solid rgba(var(--pk), 0.3);
+  transition: color 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+}
+.pack-colors { display: flex; gap: 10px; }
+.pack-colors button {
+  width: 26px; height: 26px; padding: 0; border-radius: 50%; cursor: pointer;
+  background: rgb(var(--c)); border: 2px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 0 rgba(var(--c), 0); transition: transform 0.3s var(--spring), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.pack-colors button:hover { transform: scale(1.12); }
+.pack-colors button[aria-checked="true"] { border-color: #fff; box-shadow: 0 0 0 3px rgba(var(--c), 0.35), 0 0 16px rgba(var(--c), 0.6); }
+a.dl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+a.dl-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.dl-size { font-size: 11px; font-weight: 500; opacity: 0.55; }
+.download-note b { color: var(--text-main); font-weight: 600; }

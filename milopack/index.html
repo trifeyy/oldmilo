@@ -60,7 +60,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
   </noscript>
-  <link rel="stylesheet" href="/style.css?v=29">
+  <link rel="stylesheet" href="/style.css?v=30">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"oldmilo","item":"https://oldmilo.xyz/"},{"@type":"ListItem","position":2,"name":"miloPack","item":"https://oldmilo.xyz/milopack/"}]}
   </script>
@@ -87,23 +87,28 @@
             <h1 class="sub-title">miloPack</h1>
           </div>
         </header>
-        <p class="page-lead animate-item">Pack de texturas para Minecraft Java Edition.</p>
+        <p class="page-lead animate-item">Pack de texturas PvP para Minecraft 1.8.9, en seis colores.</p>
 
-        <div class="video-box animate-item">
-          <div class="video-soon">
-            <img src="/milopack/logo.svg" alt="" width="72" height="72" decoding="async">
-            <p>El vídeo del pack está en camino</p>
-            <span>MILOPACK · PRÓXIMAMENTE</span>
+        <div class="pack-show animate-item" id="packShow" style="--pk:235, 57, 32">
+          <img class="pack-items" id="packItems" src="/milopack/vista/rojo.png" alt="Espada, manzana dorada, perla de ender, casco y pechera del miloPack" width="192" height="32" decoding="async">
+          <p class="pack-name"><span id="packName">miloPack Rojo</span><span class="pack-res">32x</span></p>
+          <div class="pack-colors" role="radiogroup" aria-label="Color del pack">
+            <button type="button" role="radio" aria-checked="true" data-pack="rojo" data-name="Rojo" data-rgb="235, 57, 32" data-size="24,9 MB" style="--c:235, 57, 32" title="Rojo" aria-label="Rojo"></button>
+            <button type="button" role="radio" aria-checked="false" data-pack="morado" data-name="Morado" data-rgb="124, 91, 255" data-size="25,0 MB" style="--c:124, 91, 255" title="Morado" aria-label="Morado"></button>
+            <button type="button" role="radio" aria-checked="false" data-pack="azul" data-name="Azul" data-rgb="45, 132, 254" data-size="25,2 MB" style="--c:45, 132, 254" title="Azul" aria-label="Azul"></button>
+            <button type="button" role="radio" aria-checked="false" data-pack="verde" data-name="Verde" data-rgb="56, 255, 172" data-size="25,1 MB" style="--c:56, 255, 172" title="Verde" aria-label="Verde"></button>
+            <button type="button" role="radio" aria-checked="false" data-pack="rosa" data-name="Rosa" data-rgb="254, 45, 135" data-size="25,1 MB" style="--c:254, 45, 135" title="Rosa" aria-label="Rosa"></button>
+            <button type="button" role="radio" aria-checked="false" data-pack="amarillo" data-name="Amarillo" data-rgb="255, 183, 35" data-size="25,0 MB" style="--c:255, 183, 35" title="Amarillo" aria-label="Amarillo"></button>
           </div>
         </div>
 
         <div class="download-card animate-item">
-          <p class="download-title">Descargar para Minecraft 1.8.9 / 1.20+ (Java Edition)</p>
+          <p class="download-title">Descargar para Minecraft 1.8.9 (Java Edition)</p>
           <div class="download-btns">
-            <button class="dl-btn" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zm7-18-1.4 1.4L11 4v10.2l-4.6-4.6L5 11l7 7 7-7-1.4-1.4-4.6 4.6V4l.4-.6z"/></svg> Descargar .zip <span class="soon-tag">Próximamente</span></button>
+            <a class="dl-btn" id="packDl" href="/milopack/descargas/miloPack-rojo-32x.zip" download="miloPack Rojo [32x].zip" data-goatcounter-click="descarga-milopack-rojo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zm7-18-1.4 1.4L11 4v10.2l-4.6-4.6L5 11l7 7 7-7-1.4-1.4-4.6 4.6V4l.4-.6z"/></svg> <span id="packDlText">Descargar miloPack Rojo</span> <span class="dl-size" id="packSize">24,9 MB</span></a>
           </div>
           <p class="download-note">
-            Es un único .zip que funciona en Windows, macOS y Linux. Si tienes problemas al descargar, prueba a desactivar tu bloqueador de anuncios.
+            Pon el .zip tal cual en la carpeta <b>resourcepacks</b> de Minecraft (Opciones → Paquetes de recursos → Abrir carpeta) y actívalo. Si tienes problemas al descargar, prueba a desactivar tu bloqueador de anuncios.
           </p>
         </div>
 
@@ -117,6 +122,6 @@
     </div>
   </main>
 
-  <script src="/script.js?v=29"></script>
+  <script src="/script.js?v=30"></script>
 </body>
 </html>
