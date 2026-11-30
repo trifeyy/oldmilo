@@ -685,9 +685,28 @@ const PLAYLIST = [
     }
   };
 
+  // 12b. Ambiente del fondo segun la hora de Espana
+  const paintSky = () => {
+    const { h } = hourNow();
+    root.dataset.sky = h >= 22 || h < 6 ? 'noche' : h < 9 ? 'amanecer' : h < 18 ? 'dia' : 'tarde';
+  };
+  paintSky();
+  setInterval(paintSky, 60000);
+
+  // 12c. Hora del visitante si no esta en la hora de Espana
+  const ltYou = document.getElementById('ltYou');
+  const paintYou = (label) => {
+    if (!ltYou) return;
+    const d = new Date();
+    const mine = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    ltYou.hidden = mine === label;
+    ltYou.textContent = L(`Para ti son las ${mine}`, `It's ${mine} for you`);
+  };
+
   const paintTime = () => {
     if (!lt.clock) return;
     const { h, label } = hourNow();
+    paintYou(label);
     const status = presence ? presence.discord_status : 'offline';
     const game = presence && (presence.activities || []).find((a) => a.type === 0);
     const awake = status === 'online' || status === 'idle' || status === 'dnd';
@@ -711,6 +730,8 @@ const PLAYLIST = [
     lt.clock.textContent = label;
     lt.text.textContent = text;
     lt.dot.dataset.mood = mood;
+    // 4. de madrugada y desconectado: avatar dormido
+    document.querySelectorAll('.avatar-wrap').forEach((w) => w.classList.toggle('is-asleep', mood === 'sleep'));
   };
 
   paintTime();
@@ -1453,6 +1474,89 @@ const PLAYLIST = [
     el.textContent = d === 1 ? L('1 día', '1 day') : L(`${d.toLocaleString('es-ES')} días`, `${d.toLocaleString('en-GB')} days`);
   });
 
+  // 25. Personaje de Minecraft en 3D (solo CSS, sin librerias)
+  document.querySelectorAll('[data-mc3d]').forEach((wrap) => {
+    const U = +wrap.dataset.unit || 8;
+    const skin = wrap.dataset.skin, cape = wrap.dataset.cape;
+    const px = (n) => `${n * U}px`;
+    // caja con sus 6 caras recortadas de la textura (u, v = esquina de la plantilla)
+    const box = (w, h, d, u, v, tex, tw, th) => {
+      const b = document.createElement('div');
+      b.className = 'mc3d-box';
+      const faces = [
+        ['front', w, h, u + d, v + d, `translateZ(${px(d / 2)})`],
+        ['back', w, h, u + 2 * d + w, v + d, `rotateY(180deg) translateZ(${px(d / 2)})`],
+        ['right', d, h, u, v + d, `rotateY(-90deg) translateZ(${px(w / 2)})`],
+        ['left', d, h, u + d + w, v + d, `rotateY(90deg) translateZ(${px(w / 2)})`],
+        ['top', w, d, u + d, v, `rotateX(90deg) translateZ(${px(h / 2)})`],
+        ['bottom', w, d, u + d + w, v, `rotateX(-90deg) translateZ(${px(h / 2)})`]
+      ];
+      faces.forEach(([n, fw, fh, fu, fv, tr]) => {
+        const f = document.createElement('i');
+        f.className = 'mc3d-f is-' + n;
+        f.style.cssText = `width:${px(fw)};height:${px(fh)};margin:${px(-fh / 2)} 0 0 ${px(-fw / 2)};transform:${tr};background-image:url('${tex}');background-size:${px(tw)} ${px(th)};background-position:${px(-fu)} ${px(-fv)}`;
+        b.appendChild(f);
+      });
+      return b;
+    };
+    // pieza: se coloca en (x, y, z) y gira desde su punto de giro
+    const part = (cls, x, y, z, pivotY, inner) => {
+      const p = document.createElement('div');
+      p.className = 'mc3d-part ' + cls;
+      p.style.transform = `translate3d(${px(x)}, ${px(y)}, ${px(z)})`;
+      const r = document.createElement('div');
+      r.className = 'mc3d-rot';
+      r.style.transformOrigin = `0 ${px(pivotY)} 0`;
+      r.appendChild(inner); p.appendChild(r);
+      return p;
+    };
+    const stage = document.createElement('div');
+    stage.className = 'mc3d-stage';
+    const rig = document.createElement('div');
+    rig.className = 'mc3d-rig';
+    stage.appendChild(rig);
+    const add = (cls, x, y, z, pivot, el) => rig.appendChild(part(cls, x, y, z, pivot, el));
+    // medidas en pixeles de skin; el centro del cuerpo es (0, 0, 0)
+    const head = box(8, 8, 8, 0, 0, skin, 64, 64);
+    const hat = box(8, 8, 8, 32, 0, skin, 64, 64);
+    hat.classList.add('is-layer');
+    hat.style.transform = 'scale3d(1.125, 1.125, 1.125)';
+    const headWrap = document.createElement('div'); headWrap.className = 'mc3d-box'; headWrap.append(head, hat);
+    add('is-head', 0, -10, 0, 4, headWrap);
+    add('is-body', 0, 0, 0, 0, box(8, 12, 4, 16, 16, skin, 64, 64));
+    add('is-arm-r', -6, 0, 0, -6, box(4, 12, 4, 40, 16, skin, 64, 64));
+    add('is-arm-l', 6, 0, 0, -6, box(4, 12, 4, 32, 48, skin, 64, 64));
+    add('is-leg-r', -2, 12, 0, -6, box(4, 12, 4, 0, 16, skin, 64, 64));
+    add('is-leg-l', 2, 12, 0, -6, box(4, 12, 4, 16, 48, skin, 64, 64));
+    if (cape) {
+      const c = box(10, 16, 1, 0, 0, cape, 64, 32);
+      c.style.transform = 'rotateY(180deg)';
+      const cw = document.createElement('div'); cw.className = 'mc3d-box'; cw.appendChild(c);
+      add('is-cape', 0, 2, -2.6, -8, cw);
+    }
+    wrap.appendChild(stage);
+
+    // girar arrastrando (raton o dedo)
+    let ry = -28, rx = -8, auto = true, last = null, idle;
+    const paint = () => { rig.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`; };
+    paint();
+    stage.addEventListener('pointerdown', (e) => { last = [e.clientX, e.clientY]; auto = false; stage.setPointerCapture(e.pointerId); stage.classList.add('is-grab'); clearTimeout(idle); });
+    stage.addEventListener('pointermove', (e) => {
+      if (!last) return;
+      ry += (e.clientX - last[0]) * 0.6; rx = Math.max(-35, Math.min(25, rx - (e.clientY - last[1]) * 0.4));
+      last = [e.clientX, e.clientY]; paint();
+    });
+    const up = () => { last = null; stage.classList.remove('is-grab'); idle = setTimeout(() => { auto = true; }, 2500); };
+    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+    // gira solo muy despacio cuando nadie lo toca, y solo si se ve
+    let on = false, raf, t0 = 0;
+    const spin = (t) => { if (auto && !reduceMotion) { ry += Math.min(50, t - (t0 || t)) * 0.012; paint(); } t0 = t; raf = on && requestAnimationFrame(spin); };
+    new IntersectionObserver((e) => {
+      on = e[0].isIntersecting; wrap.classList.toggle('is-on', on);
+      if (on) { t0 = 0; raf = requestAnimationFrame(spin); }
+    }).observe(wrap);
+  });
+
   // 21. Discord + Spotify (Lanyard)
   const widget = document.querySelector('[data-lanyard]');
   if (!widget) return;
@@ -1547,6 +1651,8 @@ const PLAYLIST = [
     const custom = (d.activities || []).find((a) => a.type === 4 && a.state);
     const game = (d.activities || []).find((a) => a.type === 0);
     let text = STATUS[status] || STATUS.offline;
+    const hNow = hourNow().h;
+    if (status === 'offline' && hNow >= 1 && hNow < 8) text = L('Durmiendo', 'Asleep');
     if (game) text = gameText(game);
     else if (custom) text = (custom.emoji && !custom.emoji.id ? custom.emoji.name + ' ' : '') + custom.state;
     dText.textContent = text;
