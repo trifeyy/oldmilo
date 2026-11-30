@@ -1236,7 +1236,7 @@ const PLAYLIST = [
   if (packShow) {
     const items = document.getElementById('packItems');
     const dl = document.getElementById('packDl');
-    packShow.querySelectorAll('[data-pack]').forEach((b) => b.addEventListener('click', () => {
+    const choose = (b, fromSite) => {
       if (b.getAttribute('aria-checked') === 'true') return;
       const id = b.dataset.pack, name = b.dataset.name;
       packShow.querySelectorAll('[data-pack]').forEach((x) => x.setAttribute('aria-checked', x === b));
@@ -1253,7 +1253,17 @@ const PLAYLIST = [
       dl.setAttribute('download', `miloPack ${name} [32x].zip`);
       dl.dataset.goatcounterClick = `descarga-milopack-${id}`;
       document.dispatchEvent(new CustomEvent('om:pack', { detail: { id, rgb: b.dataset.rgb } }));
-    }));
+      // el color del pack tambien cambia el color de toda la web
+      const acc = ACCENTS.find((x) => x.id === id);
+      if (acc && !fromSite) setAccent(acc.rgb, true);
+    };
+    packShow.querySelectorAll('[data-pack]').forEach((b) => b.addEventListener('click', () => choose(b)));
+    // al entrar, el pack sale del color que tenga la web
+    let savedAcc = null;
+    try { savedAcc = localStorage.getItem('om-accent'); } catch (e) { }
+    const accNow = ACCENTS.find((x) => x.rgb === savedAcc);
+    const startBtn = accNow && packShow.querySelector(`[data-pack="${accNow.id}"]`);
+    if (startBtn) choose(startBtn, true);
   }
 
   // 23. miloPack: probador (inventario con las texturas del pack)
@@ -1429,7 +1439,23 @@ const PLAYLIST = [
       inv.style.setProperty('--pk', e.detail.rgb);
       inv.closest('.probador').style.setProperty('--pk', e.detail.rgb);
     });
+    const cur = document.querySelector('#packShow [data-pack][aria-checked="true"]');
+    if (cur && cur.dataset.pack !== 'rojo') {
+      inv.style.setProperty('--atlas', `url('/milopack/probador/${cur.dataset.pack}.png')`);
+      inv.style.setProperty('--pk', cur.dataset.rgb);
+      inv.closest('.probador').style.setProperty('--pk', cur.dataset.rgb);
+    }
   }
+
+  // 24. Contador del gym (meses desde marzo de 2026)
+  document.querySelectorAll('[data-gym]').forEach((el) => {
+    const start = new Date(2026, 2, 15);
+    const now = new Date();
+    let m = (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth();
+    if (now.getDate() < start.getDate()) m--;
+    m = Math.max(1, m);
+    el.textContent = m === 1 ? L('1 mes', '1 month') : L(`${m} meses`, `${m} months`);
+  });
 
   // 21. Discord + Spotify (Lanyard)
   const widget = document.querySelector('[data-lanyard]');

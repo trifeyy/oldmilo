@@ -3775,3 +3775,48 @@ a.dl-btn svg { width: 16px; height: 16px; fill: currentColor; }
   font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
   color: rgb(var(--accent-rgb)); background: rgba(var(--accent-rgb), 0.1); border: 1px solid rgba(var(--accent-rgb), 0.25);
 }
+.gym-count { color: rgb(var(--accent-rgb)); font-weight: 700; }
+
+/* Sobre mi: tarjeta ancha de Pixelario */
+.about-list li.is-wide { grid-column: 1 / -1; padding: 0; }
+.about-link {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center;
+  padding: 14px; color: inherit; text-decoration: none; border-radius: inherit;
+}
+.about-link .now-ic { grid-row: 1 / span 3; margin: 0; }
+.about-link .now-v { display: inline-flex; align-items: center; gap: 6px; }
+.px-arrow { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.6; transition: transform 0.3s var(--spring), opacity 0.2s ease; }
+a:hover .px-arrow { transform: translate(2px, -2px); opacity: 1; }
+
+/* miloPack: preguntas frecuentes */
+.faq { margin-bottom: 16px; }
+.faq h2 { margin: 0 0 10px; font-family: 'Clash Display', sans-serif; font-size: 16px; font-weight: 600; color: #fff; text-align: center; }
+.faq-item { border: 1px solid var(--glass-border); border-radius: 12px; background: rgba(0, 0, 0, 0.22); margin-bottom: 6px; overflow: hidden; transition: border-color 0.25s ease, background 0.25s ease; }
+.faq-item[open] { border-color: rgba(var(--accent-rgb), 0.35); background: rgba(0, 0, 0, 0.32); }
+.faq-item summary {
+  list-style: none; cursor: pointer; padding: 12px 40px 12px 14px; position: relative;
+  font-size: 13px; font-weight: 600; color: var(--text-main);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -6px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: 0.55;
+  transform: rotate(45deg); transition: transform 0.3s var(--spring), margin 0.3s var(--spring);
+}
+.faq-item[open] summary::after { transform: rotate(-135deg); margin-top: -2px; color: rgb(var(--accent-rgb)); opacity: 1; }
+.faq-item p { margin: 0; padding: 0 14px 13px; font-size: 12.5px; line-height: 1.55; color: var(--text-muted); }
+
+/* miloPack: tarjeta de Pixelario */
+.px-card {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding: 14px 16px;
+  border-radius: 14px; border: 1px solid var(--glass-border); background: rgba(0, 0, 0, 0.25);
+  color: inherit; text-decoration: none; transition: transform 0.4s var(--spring), border-color 0.25s ease, background 0.25s ease;
+}
+.px-card:hover { transform: translateY(-2px); border-color: rgba(var(--accent-rgb), 0.4); background: rgba(0, 0, 0, 0.35); }
+.px-ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px; background: rgba(var(--accent-rgb), 0.08); border: 1px solid rgba(var(--accent-rgb), 0.2); }
+.px-ic svg { width: 20px; height: 20px; fill: none; stroke: rgb(var(--accent-rgb)); stroke-width: 1.7; }
+.px-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.px-k { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+.px-v { font-size: 15px; font-weight: 600; color: var(--text-main); }
+.px-sub { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+.faq-item summary, .faq-item p, .px-txt { text-align: left; }
