@@ -3681,3 +3681,22 @@ a.dl-btn svg { width: 16px; height: 16px; fill: currentColor; }
 .avatar-wrap[data-ring="play"]::before { animation: ring-rot 3.5s linear infinite; will-change: transform; }
 @keyframes ring-rot { to { transform: rotate(360deg); } }
 .lt-dot[data-mood="play"] { will-change: opacity; }
+
+/* Iconos de linea en vez de emojis (Sobre mi y Ahora) */
+.now-ic svg { width: 22px; height: 22px; display: block; fill: none; stroke: rgb(var(--accent-rgb)); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.35)); }
+.now-ic svg circle[r=".6"] { fill: rgb(var(--accent-rgb)); }
+.about-list .now-ic { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: rgba(var(--accent-rgb), 0.08); border: 1px solid rgba(var(--accent-rgb), 0.2); }
+.now-list li:not(.about-list li) .now-ic svg { width: 20px; height: 20px; }
+
+/* Setup: tarjetas pequeñas en horizontal (icono a la izquierda), mas compactas */
+.gear-card:not(.is-feature) { grid-column: 1 / -1; flex-direction: row; }
+.gear-card:not(.is-feature) .gear-media {
+  flex: 0 0 76px; aspect-ratio: auto; min-height: 76px;
+  display: grid; place-items: center;
+  border-bottom: 0; border-right: 1px solid var(--glass-border);
+}
+.gear-card:not(.is-feature) .gear-media svg { width: 30px; height: 30px; }
+.gear-card:not(.is-feature) .gear-qty { top: 6px; right: 6px; font-size: 9.5px; padding: 2px 6px; border-radius: 6px; }
+.gear-card:not(.is-feature) .gear-body { padding: 11px 14px; align-self: center; }
+.gear-card:not(.is-feature) .gear-name { margin: 1px 0 3px; font-size: 14.5px; }
+@media (max-width: 380px) { .gear-card:not(.is-feature) .gear-media { flex-basis: 60px; } }

@@ -694,8 +694,10 @@ const PLAYLIST = [
     const night = h >= 1 && h < 8;
     let text, mood;
 
+    // el juego ya sale en la fila de Discord: aquí solo el momento del día
     if (isBirthday) { text = L('hoy es mi cumpleaños', "it's my birthday"); mood = 'play'; }
-    else if (game) { text = L(`jugando a ${game.name}`, `playing ${game.name}`); mood = 'play'; }
+    else if (game && night) { text = L('despierto a estas horas', 'still up at this hour'); mood = 'play'; }
+    else if (game) { text = h < 13 ? L('empezando el día', 'starting the day') : h < 16 ? L('hora de comer', 'lunch time') : h < 20 ? L('por la tarde', 'afternoon mode') : L('hora de jugar', 'gaming time'); mood = 'play'; }
     else if (status === 'dnd') { text = L('ocupado', 'busy'); mood = 'busy'; }
     else if (night) { text = awake ? L('despierto a estas horas', 'still up at this hour') : L('probablemente durmiendo', 'probably asleep'); mood = awake ? 'online' : 'sleep'; }
     else {
@@ -1079,7 +1081,6 @@ const PLAYLIST = [
     { g: L('Ir a', 'Go to'), i: 'page', t: L('Fondos de pantalla', 'Wallpapers'), k: 'fondos wallpapers 4k descargar', run: go(P('/fondos/', '/en/wallpapers/')) },
     { g: L('Ir a', 'Go to'), i: 'page', t: 'miloPack', k: 'milopack pack texturas minecraft', run: go(P('/milopack/', '/en/milopack/')) },
     { g: L('Ir a', 'Go to'), i: 'page', t: L('Recursos para creadores', 'Creator resources'), k: 'recursos resources logo creators', run: go(P('/milopack/recursos/', '/en/milopack/resources/')) },
-    { g: L('Ir a', 'Go to'), i: 'page', t: L('Versiones anteriores', 'Older versions'), k: 'versiones versions antiguas old', run: go(P('/milopack/versiones/', '/en/milopack/versions/')) },
     { g: L('Ir a', 'Go to'), i: 'page', t: L('Historial de cambios', 'Changelog'), k: 'historial changelog cambios novedades', run: go(P('/milopack/historial/', '/en/milopack/changelog/')) },
     { g: L('Acciones', 'Actions'), i: 'act', t: L('Copiar mi email', 'Copy my email'), k: 'email correo contacto contact mail', run: () => copy('contacto@oldmilo.xyz', L('Email copiado', 'Email copied')) },
     { g: L('Acciones', 'Actions'), i: 'act', t: L('Copiar el enlace de esta página', 'Copy link to this page'), k: 'copiar link enlace url', run: () => copy(location.href.split('#')[0], L('Enlace copiado', 'Link copied')) },
