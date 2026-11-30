@@ -3662,3 +3662,22 @@ a.dl-btn { display: inline-flex; align-items: center; justify-content: center; g
 a.dl-btn svg { width: 16px; height: 16px; fill: currentColor; }
 .dl-size { font-size: 11px; font-weight: 500; opacity: 0.55; }
 .download-note b { color: var(--text-main); font-weight: 600; }
+
+/* Fondo fijo también en PC: las manchas quietas y sin desenfoque (el cristal ya no recalcula cada fotograma) */
+.blob { filter: none !important; animation: none !important; }
+.blob-a { background: radial-gradient(closest-side, rgba(var(--accent-rgb), 0.13), transparent); width: 900px; height: 900px; top: -300px; left: -300px; }
+.blob-b { background: radial-gradient(closest-side, rgba(130, 140, 175, 0.12), transparent); width: 820px; height: 820px; bottom: -280px; right: -280px; }
+.blob-c { background: radial-gradient(closest-side, rgba(var(--accent-rgb), 0.07), transparent); width: 640px; height: 640px; }
+
+/* Brillos que se repetían sin parar: ahora solo al pasar el ratón */
+.card::after, .pack-container::after { animation-play-state: paused; }
+.card:hover::after, .pack-container:hover::after { animation-play-state: running; }
+.avatar-wrap::after, .pack-logo-wrap::after { animation: none !important; }
+.action-btn.primary::after { animation-play-state: paused; }
+.action-btn.primary:hover::after { animation-play-state: running; }
+.pack-show::after { animation-play-state: paused; }
+.pack-show:hover::after { animation-play-state: running; }
+/* Aro de "jugando": gira con transform (lo mueve la gráfica, sin repintar) */
+.avatar-wrap[data-ring="play"]::before { animation: ring-rot 3.5s linear infinite; will-change: transform; }
+@keyframes ring-rot { to { transform: rotate(360deg); } }
+.lt-dot[data-mood="play"] { will-change: opacity; }
