@@ -1475,9 +1475,26 @@ const PLAYLIST = [
   });
 
   // 25. Personaje de Minecraft en 3D (solo CSS, sin librerias)
-  document.querySelectorAll('[data-mc3d]').forEach((wrap) => {
+  // la skin se carga en directo por el nick; si falla, sale la provisional
+  const loadSkin = (url, fallback) => new Promise((res) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      let slim = false;
+      try {
+        const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        slim = img.naturalHeight === 64 && x.getImageData(54, 20, 1, 1).data[3] === 0;
+      } catch (e) { }
+      res({ url, h: img.naturalHeight === 32 ? 32 : 64, slim });
+    };
+    img.onerror = () => (url === fallback ? res({ url, h: 64, slim: false }) : loadSkin(fallback, fallback).then(res));
+    img.src = url;
+  });
+  document.querySelectorAll('[data-mc3d]').forEach(async (wrap) => {
     const U = +wrap.dataset.unit || 8;
-    const skin = wrap.dataset.skin, cape = wrap.dataset.cape;
+    const sk = await loadSkin(wrap.dataset.skin, wrap.dataset.fallback || wrap.dataset.skin);
+    const skin = sk.url, cape = wrap.dataset.cape, TH = sk.h, AW = sk.slim ? 3 : 4;
     const px = (n) => `${n * U}px`;
     // caja con sus 6 caras recortadas de la textura (u, v = esquina de la plantilla)
     const box = (w, h, d, u, v, tex, tw, th) => {
@@ -1517,24 +1534,33 @@ const PLAYLIST = [
     stage.appendChild(rig);
     const add = (cls, x, y, z, pivot, el) => rig.appendChild(part(cls, x, y, z, pivot, el));
     // medidas en pixeles de skin; el centro del cuerpo es (0, 0, 0)
-    const head = box(8, 8, 8, 0, 0, skin, 64, 64);
-    const hat = box(8, 8, 8, 32, 0, skin, 64, 64);
+    const head = box(8, 8, 8, 0, 0, skin, 64, TH);
+    const hat = box(8, 8, 8, 32, 0, skin, 64, TH);
     hat.classList.add('is-layer');
     hat.style.transform = 'scale3d(1.125, 1.125, 1.125)';
     const headWrap = document.createElement('div'); headWrap.className = 'mc3d-box'; headWrap.append(head, hat);
     add('is-head', 0, -10, 0, 4, headWrap);
-    add('is-body', 0, 0, 0, 0, box(8, 12, 4, 16, 16, skin, 64, 64));
-    add('is-arm-r', -6, 0, 0, -6, box(4, 12, 4, 40, 16, skin, 64, 64));
-    add('is-arm-l', 6, 0, 0, -6, box(4, 12, 4, 32, 48, skin, 64, 64));
-    add('is-leg-r', -2, 12, 0, -6, box(4, 12, 4, 0, 16, skin, 64, 64));
-    add('is-leg-l', 2, 12, 0, -6, box(4, 12, 4, 16, 48, skin, 64, 64));
+    add('is-body', 0, 0, 0, 0, box(8, 12, 4, 16, 16, skin, 64, TH));
+    // skins antiguas (64x32) no tienen brazo ni pierna izquierdos: se repiten los derechos
+    const old = TH === 32;
+    add('is-arm-r', -4 - AW / 2, 0, 0, -6, box(AW, 12, 4, 40, 16, skin, 64, TH));
+    add('is-arm-l', 4 + AW / 2, 0, 0, -6, box(AW, 12, 4, old ? 40 : 32, old ? 16 : 48, skin, 64, TH));
+    add('is-leg-r', -2, 12, 0, -6, box(4, 12, 4, 0, 16, skin, 64, TH));
+    add('is-leg-l', 2, 12, 0, -6, box(4, 12, 4, old ? 0 : 16, old ? 16 : 48, skin, 64, TH));
     if (cape) {
       const c = box(10, 16, 1, 0, 0, cape, 64, 32);
       c.style.transform = 'rotateY(180deg)';
       const cw = document.createElement('div'); cw.className = 'mc3d-box'; cw.appendChild(c);
       add('is-cape', 0, 2, -2.6, -8, cw);
     }
-    wrap.appendChild(stage);
+    // nombre flotando encima de la cabeza, como en el juego
+    if (wrap.dataset.nick) {
+      const tag = document.createElement('div');
+      tag.className = 'mc3d-tag';
+      tag.textContent = wrap.dataset.nick;
+      stage.appendChild(tag);
+    }
+    wrap.insertBefore(stage, wrap.querySelector('.mc3d-info'));
 
     // girar arrastrando (raton o dedo)
     let ry = -28, rx = -8, auto = true, last = null, idle;
