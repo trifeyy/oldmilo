@@ -1447,14 +1447,10 @@ const PLAYLIST = [
     }
   }
 
-  // 24. Contador del gym (meses desde marzo de 2026)
+  // 24. Contador del gym (dias desde el 4 de marzo de 2026)
   document.querySelectorAll('[data-gym]').forEach((el) => {
-    const start = new Date(2026, 2, 15);
-    const now = new Date();
-    let m = (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth();
-    if (now.getDate() < start.getDate()) m--;
-    m = Math.max(1, m);
-    el.textContent = m === 1 ? L('1 mes', '1 month') : L(`${m} meses`, `${m} months`);
+    const d = Math.max(1, Math.floor((Date.now() - new Date(2026, 2, 4)) / 86400000));
+    el.textContent = d === 1 ? L('1 día', '1 day') : L(`${d.toLocaleString('es-ES')} días`, `${d.toLocaleString('en-GB')} days`);
   });
 
   // 21. Discord + Spotify (Lanyard)
