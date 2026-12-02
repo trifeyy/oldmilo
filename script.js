@@ -870,17 +870,34 @@ const PLAYLIST = [
       <button class="viewer-close" type="button" aria-label="${L('Cerrar', 'Close')}">×</button>
       <button class="viewer-nav is-prev" type="button" aria-label="${L('Anterior', 'Previous')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="viewer-nav is-next" type="button" aria-label="${L('Siguiente', 'Next')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <figure class="viewer-stage"><div class="viewer-shot"><img class="viewer-pc" alt=""><img class="viewer-phone" alt=""></div></figure>
+      <div class="viewer-modes" role="group" aria-label="${L('Vista', 'View')}"><button type="button" data-mode="normal" aria-pressed="true">${L('Pantalla y móvil', 'Screen and phone')}</button><button type="button" data-mode="setup" aria-pressed="false">${L('En mis 3 monitores', 'On my 3 monitors')}</button></div>
+      <figure class="viewer-stage"><div class="viewer-shot"><img class="viewer-pc" alt=""><img class="viewer-phone" alt=""></div>
+        <div class="viewer-triple" aria-hidden="true"><div class="tri-pole"></div><div class="tri-mons"><div class="mon is-l"><img alt=""></div><div class="mon is-c"><img alt=""></div><div class="mon is-r"><img alt=""></div></div><div class="tri-post"></div><div class="tri-desk"><span class="tri-kb"></span><span class="tri-pad"></span></div><p class="tri-cap">${L('Así queda en mi setup: 3 Samsung de 240 Hz', 'This is how it looks on my setup: 3 Samsung 240 Hz monitors')}</p></div></figure>
       <div class="viewer-info"><div><h2 class="viewer-name"></h2><p class="viewer-desc"></p></div><div class="viewer-btns wall-btns"></div><span class="viewer-count"></span></div>`;
     document.body.appendChild(v);
     const pc = v.querySelector('.viewer-pc'), ph = v.querySelector('.viewer-phone');
+    const tri = [...v.querySelectorAll('.mon img')], triBox = v.querySelector('.viewer-triple');
+    // modo: pantalla y movil, o el fondo puesto en mis 3 monitores
+    const setMode = (m) => {
+      v.dataset.mode = m;
+      v.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m));
+      try { localStorage.setItem('om-wall-mode', m); } catch (e) { }
+    };
+    v.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+      setMode(b.dataset.mode);
+      if (b.dataset.mode === 'setup') window.goatcounter?.count?.({ path: 'ver-fondo-3-monitores', title: 'Fondo en 3 monitores', event: true });
+    }));
+    let savedMode = 'normal';
+    try { savedMode = localStorage.getItem('om-wall-mode') || 'normal'; } catch (e) { }
+    setMode(savedMode);
     let cur = 0, lastFocus = null;
 
     const fill = (i) => {
       const c = walls[i], n = c.dataset.wall;
       pc.src = `/fondos/vistas/${n}-pc.webp`;
       ph.src = `/fondos/vistas/${n}-movil.webp`;
-      const hd = new Image(); hd.onload = () => { if (cur === i) pc.src = hd.src; }; hd.src = `/fondos/vistas/${n}-pc-hd.webp`;
+      tri.forEach((im) => { im.src = `/fondos/vistas/${n}-pc.webp`; });
+      const hd = new Image(); hd.onload = () => { if (cur === i) { pc.src = hd.src; tri.forEach((im) => { im.src = hd.src; }); } }; hd.src = `/fondos/vistas/${n}-pc-hd.webp`;
       const hp = new Image(); hp.onload = () => { if (cur === i) ph.src = hp.src; }; hp.src = `/fondos/vistas/${n}-movil-hd.webp`;
       pc.alt = c.querySelector('.wall-pc').alt; ph.alt = c.querySelector('.wall-phone').alt;
       v.querySelector('.viewer-name').textContent = c.querySelector('.wall-name').textContent;
@@ -920,9 +937,10 @@ const PLAYLIST = [
       const next = (cur + d + walls.length) % walls.length;
       if (reduceMotion) { cur = next; fill(next); return; }
       const out = [{ transform: 'none', opacity: 1 }, { transform: `translateX(${-d * 60}px) scale(0.96)`, opacity: 0 }];
-      Promise.all([pc, ph].map((el) => el.animate(out, { duration: 200, easing: 'ease-in', fill: 'forwards' }).finished)).then(() => {
+      const moving = v.dataset.mode === 'setup' ? [triBox.querySelector('.tri-mons')] : [pc, ph];
+      Promise.all(moving.map((el) => el.animate(out, { duration: 200, easing: 'ease-in', fill: 'forwards' }).finished)).then(() => {
         cur = next; fill(next);
-        [pc, ph].forEach((el, k) => el.animate([{ transform: `translateX(${d * 60}px) scale(0.96)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+        moving.forEach((el, k) => el.animate([{ transform: `translateX(${d * 60}px) scale(0.96)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
           { duration: 520, delay: k * 60, easing: 'cubic-bezier(0.22, 1.2, 0.36, 1)', fill: 'forwards' }));
       });
     };
