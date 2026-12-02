@@ -59,15 +59,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-  <link rel="preconnect" href="https://api.lanyard.rest">
-  <link rel="preconnect" href="https://i.scdn.co" crossorigin>
+  <link rel="dns-prefetch" href="https://api.lanyard.rest">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
   </noscript>
-  <link rel="stylesheet" href="/style.css?v=42">
+  <link rel="stylesheet" href="/style.css?v=43">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://oldmilo.xyz/en/#web","url":"https://oldmilo.xyz/en/","name":"oldmilo","inLanguage":"en","publisher":{"@id":"https://oldmilo.xyz/#oldmilo"}},{"@type":"ProfilePage","url":"https://oldmilo.xyz/en/","name":"oldmilo","isPartOf":{"@id":"https://oldmilo.xyz/en/#web"},"mainEntity":{"@type":"Person","@id":"https://oldmilo.xyz/#oldmilo","name":"oldmilo","alternateName":"Camilo","url":"https://oldmilo.xyz/","image":"https://oldmilo.xyz/foto.jpg?v=2","description":"Gaming, tech and content.","sameAs":["https://www.youtube.com/@oldmiilo","https://twitch.tv/plaiices","https://www.instagram.com/camilo.magiic/","https://www.tiktok.com/@user81737491837","https://open.spotify.com/user/31m6ciqimxrfobgx45ibn7wowaky"]}}]}
   </script>
@@ -104,7 +103,7 @@
         <!-- Avatar -->
         <div class="avatar-wrap animate-item">
           <span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>
-          <img class="avatar" src="/foto.jpg?v=2" alt="oldmilo's profile picture" width="84" height="84">
+          <img class="avatar" src="/foto.webp?v=1" fetchpriority="high" alt="oldmilo's profile picture" width="84" height="84">
         </div>
 
         <!-- Nombre + Badge -->
@@ -145,7 +144,7 @@
         <div class="live animate-item">
           <!-- Spotify -->
           <a class="spotify-pill live-row" data-goatcounter-click="clic-spotify-estado" id="spotifyPill" tabindex="-1" aria-hidden="true" href="https://open.spotify.com/user/31m6ciqimxrfobgx45ibn7wowaky" target="_blank" rel="noopener" aria-label="My Spotify profile">
-            <img class="spotify-cover" id="spotifyCover" src="/foto.jpg?v=2" alt="" width="36" height="36" decoding="async">
+            <img class="spotify-cover" id="spotifyCover" src="/foto.webp?v=1" alt="" width="36" height="36" decoding="async">
             <span class="spotify-text">
               <span class="spotify-label" id="spotifyLabel">Spotify</span>
               <span class="spotify-track" id="spotifyTrack">My Spotify profile</span>
@@ -159,7 +158,7 @@
           <!-- Discord -->
           <a class="discord-widget live-row" data-goatcounter-click="clic-discord-estado" data-lanyard data-link="discord" target="_blank" rel="noopener">
             <span class="discord-avatar-container">
-              <img class="discord-avatar" id="discordImg" src="/foto.jpg?v=2" alt="" width="36" height="36">
+              <img class="discord-avatar" id="discordImg" src="/foto.webp?v=1" alt="" width="36" height="36">
               <span class="status-dot" id="discordDot" data-status="offline"></span>
             </span>
             <span class="discord-info">
@@ -231,7 +230,8 @@
     </div>
   </div>
 
-  <script src="/script.js?v=42"></script>
-  <script src="/js/adviento.js?v=42"></script>
+  <script>(()=>{const r=document.documentElement,b=document.body;if(b.dataset.boot)return;b.dataset.boot='1';document.querySelectorAll('.animate-item').forEach((e,i)=>e.style.setProperty('--i',i));if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('.card h1, .pack-container h1').forEach((h)=>{if(h.children.length)return;const w=h.textContent;h.setAttribute('aria-label',w);h.classList.add('split');let k=0;h.innerHTML=w.split(' ').map((x)=>'<span class="w" aria-hidden="true">'+x.split('').map((c)=>'<span class="ch" style="--c:'+(k++)+'">'+c+'</span>').join('')+'</span>').join(' ');});setTimeout(()=>requestAnimationFrame(()=>b.classList.add('loaded')),r.classList.contains('wipe-pending')?30:0);})();</script>
+  <script src="/script.js?v=43"></script>
+  <script src="/js/adviento.js?v=43"></script>
 </body>
 </html>

@@ -18,80 +18,14 @@ const CONFIG = {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // 1. Loader
-  const loader = document.getElementById('loader-screen');
+  // 1. Arranque: lo hace un script corto dentro de cada pagina (asi se ve antes); esto es por si falta
   const reveal = () => document.body.classList.add('loaded');
-  document.querySelectorAll('.animate-item').forEach((el, i) => el.style.setProperty('--i', i));
-  // Titulos letra a letra
-  if (!reduceMotion) {
-    document.querySelectorAll('.card h1, .pack-container h1').forEach((h) => {
-      if (h.children.length) return;
-      const word = h.textContent;
-      h.setAttribute('aria-label', word);
-      h.classList.add('split');
-      let k = 0;
-      h.innerHTML = word.split(' ').map((w) => `<span class="w" aria-hidden="true">${w.split('').map((c) => `<span class="ch" style="--c:${k++}">${c}</span>`).join('')}</span>`).join(' ');
-    });
-  }
-
-  try { localStorage.setItem('om-visited', '1'); sessionStorage.setItem('om-visited', '1'); } catch (e) { }
-
-  if (loader && !root.classList.contains('no-loader')) {
-    const percent = document.getElementById('loaderPercent');
-    const win = loader.querySelector('.ld-win');
-    const later = (ms) => new Promise((r) => setTimeout(r, ms));
-    const frame = () => new Promise((r) => requestAnimationFrame(r));
-
-    const zoom = () => {
-      const size = win.offsetWidth || 86;
-      const end = (2.4 * Math.hypot(innerWidth, innerHeight)) / size;
-      const keys = [];
-      for (let i = 0; i <= 16; i++) {
-        const t = i / 16;
-        const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-        keys.push({ transform: `translateZ(0) scale(${Math.pow(end, e)})` });
-      }
-      return win.animate(keys, { duration: 620, easing: 'linear', fill: 'forwards' }).finished;
-    };
-
-    const open = async () => {
-      loader.classList.add('is-open');
-      await later(120);
-      loader.classList.add('is-clear');
-      await later(160);
-      await frame();
-      reveal();
-      loader.setAttribute('aria-hidden', 'true');
-      await zoom().catch(() => { });
-      loader.remove();
-    };
-
-    const run = () => {
-      loader.classList.add('is-go');
-      const duration = 800;
-      const start = performance.now();
-      let last = -1;
-      const step = (now) => {
-        const p = Math.min((now - start) / duration, 1);
-        const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-        const n = Math.floor(eased * 100);
-        if (n !== last && percent) { percent.textContent = n; last = n; }
-        if (p < 1) return requestAnimationFrame(step);
-        setTimeout(open, 80);
-      };
-      requestAnimationFrame(step);
-    };
-
-    const sheet = document.querySelector('link[href*="fontshare"]');
-    const sheetReady = !sheet || sheet.media === 'all' ? Promise.resolve() : new Promise((r) => { sheet.addEventListener('load', r, { once: true }); sheet.addEventListener('error', r, { once: true }); });
-    const fonts = sheetReady.then(() => (document.fonts ? document.fonts.load('700 40px "Clash Display"') : null));
-    Promise.race([fonts, later(250)]).catch(() => { }).then(() => requestAnimationFrame(run));
-  } else {
-    if (loader) loader.remove();
-    const items = document.querySelectorAll('.animate-item');
-    items.forEach((el, i) => el.style.setProperty('--i', i));
+  if (!document.body.dataset.boot) {
+    document.body.dataset.boot = '1';
+    document.querySelectorAll('.animate-item').forEach((el, i) => el.style.setProperty('--i', i));
     setTimeout(() => requestAnimationFrame(reveal), root.classList.contains('wipe-pending') ? 30 : 0);
   }
+  try { localStorage.setItem('om-visited', '1'); sessionStorage.setItem('om-visited', '1'); } catch (e) { }
 
   // 2. Edad
   document.querySelectorAll('[data-age]').forEach((el) => {

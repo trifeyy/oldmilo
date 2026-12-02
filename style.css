@@ -3362,3 +3362,7 @@ a:hover .px-arrow { transform: translate(2px, -2px); opacity: 1; }
 .wipe.is-in .wipe-logo { display: none; }
 .wipe.is-out .wipe-a, .wipe.is-out .wipe-b { transition-duration: 0.26s !important; transition-delay: 0s !important; }
 .fx-copo, .fx-copo * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9'/%3E%3C/svg%3E") 12 12, auto; }
+
+/* Velocidad: la foto (lo mas grande de la portada) se ve desde el primer momento; solo hace una pequeña escala */
+.js .avatar-wrap.animate-item { opacity: 1 !important; filter: none !important; transform: scale(0.94); transition: transform 0.7s var(--spring); }
+body.loaded .avatar-wrap.animate-item { transform: none; }
