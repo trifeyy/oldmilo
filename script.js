@@ -927,29 +927,6 @@ const PLAYLIST = [
     });
   }
 
-  // 16. Visitas
-  const visitBox = document.getElementById('visitCount');
-  if (visitBox) {
-    fetch('https://oldmilo.goatcounter.com/counter/TOTAL.json')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!d || !d.count) return;
-        const total = parseInt(String(d.count).replace(/\D/g, ''), 10) || 0;
-        const out = document.getElementById('visitNum');
-        const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, EN ? ',' : '.');
-        visitBox.hidden = false;
-        if (reduceMotion || !total) { out.textContent = fmtN(total); return; }
-        const t0 = performance.now();
-        const tick = (now) => {
-          const p = Math.min((now - t0) / 1400, 1);
-          out.textContent = fmtN(Math.round(total * (1 - Math.pow(1 - p, 4))));
-          if (p < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      })
-      .catch(() => { });
-  }
-
   // 17. Color
   const ACCENTS = [
     { id: 'rojo', name: L('Rojo', 'Red'), rgb: '255, 74, 36' },
