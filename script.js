@@ -101,7 +101,7 @@ const PLAYLIST = [
     if (loader) loader.remove();
     const items = document.querySelectorAll('.animate-item');
     items.forEach((el, i) => el.style.setProperty('--i', i));
-    setTimeout(() => requestAnimationFrame(reveal), root.classList.contains('wipe-pending') ? 90 : 0);
+    setTimeout(() => requestAnimationFrame(reveal), root.classList.contains('wipe-pending') ? 30 : 0);
   }
 
   // 2. Edad
@@ -186,31 +186,6 @@ const PLAYLIST = [
 
   // 4. Cursor e Inclinación 3D
   if (finePointer && !reduceMotion) {
-    const ring = document.createElement('div');
-    const dot = document.createElement('div');
-    ring.className = 'cursor-ring'; dot.className = 'cursor-dot';
-    ring.setAttribute('aria-hidden', 'true'); dot.setAttribute('aria-hidden', 'true');
-    document.body.append(ring, dot);
-    let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, seen = false;
-    document.addEventListener('pointermove', (e) => {
-      mx = e.clientX; my = e.clientY;
-      if (!seen) { seen = true; rx = mx; ry = my; root.classList.add('has-cursor'); }
-      const hot = e.target.closest('a, button, [role="slider"], .slot, label');
-      ring.classList.toggle('is-hot', !!hot);
-      ring.classList.toggle('is-text', !!e.target.closest('input, textarea'));
-    });
-    document.addEventListener('pointerdown', () => ring.classList.add('is-down'));
-    document.addEventListener('pointerup', () => ring.classList.remove('is-down'));
-    document.documentElement.addEventListener('mouseleave', () => root.classList.remove('has-cursor'));
-    document.documentElement.addEventListener('mouseenter', () => root.classList.add('has-cursor'));
-    const follow = () => {
-      rx += (mx - rx) * 0.2; ry += (my - ry) * 0.2;
-      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-      dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
-      requestAnimationFrame(follow);
-    };
-    requestAnimationFrame(follow);
-
     document.querySelectorAll('.action-btn, .icon-btn, .live-row, .discord-widget, .dl-btn, .chip, .gear-card, .wall-card').forEach((el) => {
       el.addEventListener('pointermove', (e) => {
         const r = el.getBoundingClientRect();
@@ -405,7 +380,7 @@ const PLAYLIST = [
     w.classList.add('is-in');
     try { sessionStorage.setItem('om-wipe', '1'); } catch (e) { }
     warm(href);
-    setTimeout(() => { location.href = href; }, 360);
+    setTimeout(() => { location.href = href; }, 150);
   };
 
   if (root.classList.contains('wipe-pending')) {
@@ -727,13 +702,11 @@ const PLAYLIST = [
   setInterval(paintSky, 60000);
 
   // 12c. Hora del visitante si no esta en la hora de Espana
-  const ltYou = document.getElementById('ltYou');
   const paintYou = (label) => {
-    if (!ltYou) return;
     const d = new Date();
     const mine = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    ltYou.hidden = mine === label;
-    ltYou.textContent = L(`Para ti son las ${mine}`, `It's ${mine} for you`);
+    const a = document.getElementById('localTime');
+    if (a) a.title = mine === label ? L('Qué estoy haciendo ahora', 'What I am up to now') : L(`Para ti son las ${mine} · Qué estoy haciendo ahora`, `It's ${mine} for you · What I am up to now`);
   };
 
   const paintTime = () => {

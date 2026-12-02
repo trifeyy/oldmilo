@@ -3944,3 +3944,10 @@ a:hover .px-arrow { transform: translate(2px, -2px); opacity: 1; }
   radial-gradient(50% 26% at 70% 8%, rgba(129, 140, 248, 0.14), transparent 70%),
   radial-gradient(40% 20% at 50% 20%, rgba(45, 212, 191, 0.1), transparent 70%); }
 .fx-copo .cursor-dot { width: 16px !important; height: 16px !important; margin: -8px 0 0 -8px; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9'/%3E%3C/svg%3E") center / contain no-repeat !important; box-shadow: none !important; }
+
+/* Limpieza: sin punto delante de la hora, cortina casi instantanea, cursor de copo nativo */
+.lt-dot { display: none; }
+.wipe.is-in .wipe-a, .wipe.is-in .wipe-b { transition-duration: 0.15s !important; transition-delay: 0s !important; }
+.wipe.is-in .wipe-logo { display: none; }
+.wipe.is-out .wipe-a, .wipe.is-out .wipe-b { transition-duration: 0.26s !important; transition-delay: 0s !important; }
+.fx-copo, .fx-copo * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9'/%3E%3C/svg%3E") 12 12, auto; }
