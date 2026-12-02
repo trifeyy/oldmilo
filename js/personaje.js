@@ -133,6 +133,17 @@
     });
     const up = () => { last = null; stage.classList.remove('is-grab'); idle = setTimeout(() => { auto = true; }, 2500); };
     stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+    // tambien se gira con las flechas del teclado
+    stage.tabIndex = 0;
+    stage.setAttribute('role', 'img');
+    stage.setAttribute('aria-label', L('Mi personaje de Minecraft en 3D. Usa las flechas para girarlo.', 'My Minecraft character in 3D. Use the arrow keys to spin it.'));
+    stage.addEventListener('keydown', (e) => {
+      const k = { ArrowLeft: [-18, 0], ArrowRight: [18, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] }[e.key];
+      if (!k) return;
+      e.preventDefault(); auto = false; clearTimeout(idle);
+      ry += k[0]; rx = Math.max(-35, Math.min(25, rx + k[1])); paint();
+      idle = setTimeout(() => { auto = true; }, 2500);
+    });
     // gira solo muy despacio cuando nadie lo toca, y solo si se ve
     let on = false, raf, t0 = 0;
     // la cabeza mira hacia el cursor (o el dedo)

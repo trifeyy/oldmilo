@@ -996,6 +996,11 @@ const CONFIG = {
     el.textContent = d === 1 ? L('1 día', '1 day') : L(`${d.toLocaleString('es-ES')} días`, `${d.toLocaleString('en-GB')} days`);
   });
 
+  // 21c. App: se puede instalar en el movil y abre sin conexion
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));
+  }
+
   // 22. Lo compartido con los archivos de cada página (js/*.js)
   window.OM = { L, EN, root, reduceMotion, gifts, saveGifts, setAccent, ACCENTS, confetti, isXmas, now };
 

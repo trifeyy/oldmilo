@@ -204,6 +204,59 @@
       if (hot.contains(over) || hot.contains(from)) select(sel);
     };
     inv.addEventListener('pointerup', endDrag);
+
+    // usar el probador con el teclado: flechas para moverse, Enter o espacio para coger y soltar
+    const live = document.createElement('p');
+    live.className = 'sr-only'; live.setAttribute('aria-live', 'polite');
+    inv.after(live);
+    const say = (t) => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
+    const ARM = [L('casco', 'helmet'), L('peto', 'chestplate'), L('grebas', 'leggings'), L('botas', 'boots')];
+    const rowsK = [[...ar.querySelectorAll('.mc-slot')], ...[0, 1, 2].map((r) => [...main.children].slice(r * 9, r * 9 + 9)), [...hot.children]];
+    const allSlots = rowsK.flat();
+    const labelOf = (sl) => {
+      const it = sl.querySelector('.mc-item');
+      const k = rowsK[0].indexOf(sl);
+      const what = it ? IT[+it.dataset.i][0] + (it.querySelector('.mc-count') ? ` x${it.querySelector('.mc-count').textContent}` : '') : L('vacía', 'empty');
+      const where = k >= 0 ? L(`Casilla de ${ARM[k]}`, `${ARM[k]} slot`) : hot.contains(sl) ? L(`Barra, casilla ${[...hot.children].indexOf(sl) + 1}`, `Hotbar, slot ${[...hot.children].indexOf(sl) + 1}`) : L('Inventario', 'Inventory');
+      return `${where}: ${what}`;
+    };
+    const relabel = () => allSlots.forEach((sl) => sl.setAttribute('aria-label', labelOf(sl)));
+    allSlots.forEach((sl, k) => { sl.tabIndex = k === 0 ? 0 : -1; sl.setAttribute('role', 'button'); });
+    relabel();
+    inv.setAttribute('role', 'group');
+    inv.setAttribute('aria-label', L('Inventario de prueba. Flechas para moverte, Enter para coger y soltar objetos.', 'Test inventory. Arrow keys to move, Enter to pick up and drop items.'));
+    let kbHeld = null;
+    const focusSlot = (sl) => { allSlots.forEach((x) => { x.tabIndex = -1; }); sl.tabIndex = 0; sl.focus(); };
+    inv.addEventListener('keydown', (e) => {
+      const sl = e.target.closest('.mc-slot');
+      if (!sl) return;
+      const r = rowsK.findIndex((row) => row.includes(sl)), c = rowsK[r].indexOf(sl);
+      const go = (nr, nc) => { const row = rowsK[nr]; if (row) focusSlot(row[Math.max(0, Math.min(row.length - 1, nc))]); };
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(r, c + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(r, c - 1); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); go(Math.min(rowsK.length - 1, r + 1), c); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); go(Math.max(0, r - 1), c); }
+      else if (e.key === 'Escape' && kbHeld) { kbHeld.classList.remove('is-kbHeld'); kbHeld = null; say(L('Cancelado', 'Cancelled')); }
+      else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const it = sl.querySelector('.mc-item');
+        if (!kbHeld) {
+          if (!it) return;
+          kbHeld = sl; sl.classList.add('is-kbHeld');
+          say(L(`Has cogido ${IT[+it.dataset.i][0]}. Elige otra casilla y pulsa Enter.`, `Picked up ${IT[+it.dataset.i][0]}. Pick another slot and press Enter.`));
+          return;
+        }
+        const moving = kbHeld.querySelector('.mc-item');
+        kbHeld.classList.remove('is-kbHeld');
+        if (kbHeld !== sl && moving && fits(sl, moving) && (!it || fits(kbHeld, it))) {
+          sl.appendChild(moving); if (it) kbHeld.appendChild(it);
+          if (hot.contains(sl) || hot.contains(kbHeld)) select(sel);
+          say(L(`Movido a ${labelOf(sl).split(':')[0]}`, `Moved to ${labelOf(sl).split(':')[0]}`));
+        } else if (kbHeld !== sl) say(L('Ese objeto no va en esa casilla', "That item doesn't fit there"));
+        kbHeld = null; relabel();
+      }
+    });
+    inv.addEventListener('pointerup', () => setTimeout(relabel, 0));
     inv.addEventListener('pointercancel', endDrag);
 
     // cambiar de color con los botones del pack
