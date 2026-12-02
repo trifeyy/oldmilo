@@ -6,17 +6,6 @@ const CONFIG = {
   timeZone: 'Europe/Madrid'
 };
 
-const PLAYLIST = [
-  { id: '4WkyOBjeLPk7rAisyKl0uN', title: 'VETE A LA FREGADA', artist: 'Eslabon Armado', cover: '5ba60b8e0ba5ed0d8b275ca2' },
-  { id: '3vP62cjz1b4QvUS5vSyEVY', title: 'La Canción Feliz Del Disco', artist: 'Eladio Carrión, Milo J', cover: 'ec105eaf625391e95540ba97' },
-  { id: '5WEF0icHWmAZBBMglBd599', title: 'WELTiTA', artist: 'Bad Bunny, Chuwi', cover: 'bbd45c8d36e0e045ef640411' },
-  { id: '6VNXmo59yDYgcwLS17UNAW', title: 'CAFé CON RON', artist: 'Bad Bunny, Los Pleneros de la Cresta', cover: 'bbd45c8d36e0e045ef640411' },
-  { id: '6r6IPuFvUX72kQGc9b46rk', title: 'Amor', artist: 'Emmanuel Cortes', cover: 'c6c1db32c9b68f4659795763' },
-  { id: '4dWY6RpM9zmYvwqxrNvwtV', title: 'Tocame', artist: 'La Santa Grifa', cover: '3d97cd87f1d68903bf1ea3a6' },
-  { id: '2pPjtn3Pd3nTueJXeizwGk', title: 'Niña Elegante', artist: 'La Santa Grifa', cover: '2984d4cb03ccde15afc59b90' },
-  { id: '1wYFvhxzKJ8W3B8TM0Ag2k', title: 'Aparentemente', artist: 'Yaga & Mackie, Arcángel, De La Ghetto', cover: '3805b73889aebcf17d527d3d' }
-];
-
 (() => {
   const root = document.documentElement;
   const EN = root.lang === 'en';
@@ -856,7 +845,6 @@ const PLAYLIST = [
     { g: L('Acciones', 'Actions'), i: 'act', t: L('Copiar mi email', 'Copy my email'), k: 'email correo contacto contact mail', run: () => copy('contacto@oldmilo.xyz', L('Email copiado', 'Email copied')) },
     { g: L('Acciones', 'Actions'), i: 'act', t: L('Copiar el enlace de esta página', 'Copy link to this page'), k: 'copiar link enlace url', run: () => copy(location.href.split('#')[0], L('Enlace copiado', 'Link copied')) },
     { g: L('Acciones', 'Actions'), i: 'act', t: L('Compartir y QR', 'Share and QR code'), k: 'share compartir qr', when: () => has('shareOverlay'), run: () => openModal(document.getElementById('shareOverlay'), document.querySelector('[data-open="shareOverlay"]')) },
-    { g: L('Acciones', 'Actions'), i: 'act', t: L('Abrir mi música', 'Open my music'), k: 'musica music spotify canciones songs player', when: () => has('musicOverlay'), run: () => openModal(document.getElementById('musicOverlay'), document.getElementById('musicBtn')) },
     { g: L('Acciones', 'Actions'), i: 'act', t: L('Girar la tarjeta', 'Flip the card'), k: 'girar flip tarjeta card qr', when: () => !!cardFlip, run: () => cardFlip() },
     { g: L('Acciones', 'Actions'), i: 'lang', t: L('Ver en inglés', 'Ver en español'), k: 'english ingles español spanish idioma language', run: () => { try { localStorage.setItem('om-lang', EN ? 'es' : 'en'); } catch (e) { } navigate(otherLang()); } },
     ...ACCENTS.map((a) => ({ g: 'Color', i: 'dot', c: a.rgb, t: `Color: ${a.name}`, k: 'color colour tema theme ' + a.id + ' ' + a.name.toLowerCase(), run: () => setAccent(a.rgb, true) })),
