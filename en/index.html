@@ -62,7 +62,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
   </noscript>
-  <link rel="stylesheet" href="/style.css?v=36">
+  <link rel="stylesheet" href="/style.css?v=37">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://oldmilo.xyz/en/#web","url":"https://oldmilo.xyz/en/","name":"oldmilo","inLanguage":"en","publisher":{"@id":"https://oldmilo.xyz/#oldmilo"}},{"@type":"ProfilePage","url":"https://oldmilo.xyz/en/","name":"oldmilo","isPartOf":{"@id":"https://oldmilo.xyz/en/#web"},"mainEntity":{"@type":"Person","@id":"https://oldmilo.xyz/#oldmilo","name":"oldmilo","alternateName":"Camilo","url":"https://oldmilo.xyz/","image":"https://oldmilo.xyz/foto.jpg?v=2","description":"Gaming, tech and content.","sameAs":["https://www.youtube.com/@oldmiilo","https://twitch.tv/plaiices","https://www.instagram.com/camilo.magiic/","https://www.tiktok.com/@user81737491837","https://open.spotify.com/user/31m6ciqimxrfobgx45ibn7wowaky"]}}]}
   </script>
@@ -110,6 +110,9 @@
           <small>Scan me. Tap to flip back.</small>
         </div>
 
+        <button class="card-share card-gift" type="button" id="adventBtn" data-open="adventOverlay" data-goatcounter-click="abrir-adviento" aria-label="Advent calendar" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.8"/><path d="M2.5 9h19M12 9v11.5"/><path d="M12 9c-1.5-3.5-5.5-4.5-6-2.2C5.6 8.6 9 9 12 9zm0 0c1.5-3.5 5.5-4.5 6-2.2.4 1.8-3 2.2-6 2.2z"/></svg><span class="gift-dot" id="adventDot" hidden></span>
+        </button>
         <button class="card-share card-term" type="button" data-cmdk data-goatcounter-click="abrir-menu" aria-label="Menu: share, QR code and shortcuts">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M12 17h7"/></svg>
         </button>
@@ -289,6 +292,17 @@
   </div>
 
   <!-- MODAL COMPARTIR -->
+  <!-- MODAL CALENDARIO DE ADVIENTO -->
+  <div class="dialog-overlay" id="adventOverlay" aria-hidden="true">
+    <div class="dialog advent" role="dialog" aria-modal="true" aria-labelledby="adventTitle" tabindex="-1">
+      <button class="dialog-close" type="button" data-close aria-label="Close">×</button>
+      <h2 class="dialog-title" id="adventTitle">Advent calendar</h2>
+      <p class="dialog-text" id="adventSub">A new box opens every day with a gift for you.</p>
+      <div class="advent-grid" id="adventGrid"></div>
+      <div class="advent-gift" id="adventGift" hidden></div>
+    </div>
+  </div>
+
   <div class="dialog-overlay" id="shareOverlay" aria-hidden="true">
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="shareTitle" tabindex="-1">
       <button class="dialog-close" type="button" data-close aria-label="Close">×</button>
@@ -304,6 +318,6 @@
     </div>
   </div>
 
-  <script src="/script.js?v=36"></script>
+  <script src="/script.js?v=37"></script>
 </body>
 </html>
