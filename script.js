@@ -126,6 +126,32 @@ const PLAYLIST = [
   const [, bMonth, bDay] = CONFIG.birthDate.split('-').map(Number);
   const now = todayIn();
   const isBirthday = now.m === bMonth && now.d === bDay;
+  // 2b. Navidad: del 1 de diciembre al 6 de enero (hora de Espana)
+  const isXmas = now.m === 12 || (now.m === 1 && now.d <= 6);
+  if (isXmas) {
+    root.classList.add('is-xmas');
+    if (!reduceMotion) {
+      const snow = document.createElement('div');
+      snow.className = 'snow';
+      snow.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 26; i++) {
+        const f = document.createElement('i');
+        const s = 2 + Math.random() * 3.5;
+        f.style.cssText = `left:${Math.random() * 100}%;animation-duration:${9 + Math.random() * 10}s;animation-delay:${-Math.random() * 18}s`;
+        f.innerHTML = `<b style="width:${s}px;height:${s}px;opacity:${0.35 + Math.random() * 0.5};animation-duration:${3 + Math.random() * 3}s;animation-delay:${-Math.random() * 4}s"></b>`;
+        snow.appendChild(f);
+      }
+      document.body.appendChild(snow);
+    }
+    // gorro navideño en la foto de la portada
+    document.querySelectorAll('.avatar-wrap').forEach((w) => {
+      const h = document.createElement('span');
+      h.className = 'xmas-hat';
+      h.setAttribute('aria-hidden', 'true');
+      h.innerHTML = '<svg viewBox="0 0 64 56"><path d="M8 44C14 22 26 6 44 6c8 0 13 6 12 14-4-6-9-7-13-4 2 10 5 20 7 28z" fill="#d6262b"/><path d="M8 44C14 22 26 6 44 6c4 0 7 1 9 4-3-1-8 0-12 3C30 18 20 30 16 44z" fill="#ef4444" opacity=".7"/><rect x="2" y="40" width="54" height="13" rx="6.5" fill="#f5f5f5"/><circle cx="56" cy="21" r="7" fill="#f5f5f5"/></svg>';
+      w.appendChild(h);
+    });
+  }
   const daysLeft = (() => {
     const t = Date.UTC(now.y, now.m - 1, now.d);
     let next = Date.UTC(now.y, bMonth - 1, bDay);
@@ -728,6 +754,9 @@ const PLAYLIST = [
     }
 
     lt.clock.textContent = label;
+    // reloj estilo Minecraft: arriba el sol a mediodia y la luna a medianoche
+    const dial = document.getElementById('mcDial');
+    if (dial) { const [hh, mm] = label.split(':').map(Number); dial.style.transform = `rotate(${-((hh + mm / 60 - 12) / 24) * 360}deg)`; }
     lt.text.textContent = text;
     lt.dot.dataset.mood = mood;
     // 4. de madrugada y desconectado: avatar dormido
@@ -1541,6 +1570,28 @@ const PLAYLIST = [
     const headWrap = document.createElement('div'); headWrap.className = 'mc3d-box'; headWrap.append(head, hat);
     add('is-head', 0, -10, 0, 4, headWrap);
     add('is-body', 0, 0, 0, 0, box(8, 12, 4, 16, 16, skin, 64, TH));
+    // gorro de Navidad en el personaje
+    if (root.classList.contains('is-xmas')) {
+      const solid = (w, h, d, col) => {
+        const bx = document.createElement('div');
+        bx.className = 'mc3d-box';
+        [['front', w, h, `translateZ(${px(d / 2)})`], ['back', w, h, `rotateY(180deg) translateZ(${px(d / 2)})`],
+         ['right', d, h, `rotateY(-90deg) translateZ(${px(w / 2)})`], ['left', d, h, `rotateY(90deg) translateZ(${px(w / 2)})`],
+         ['top', w, d, `rotateX(90deg) translateZ(${px(h / 2)})`], ['bottom', w, d, `rotateX(-90deg) translateZ(${px(h / 2)})`]]
+          .forEach(([n, fw, fh, tr]) => {
+            const f = document.createElement('i');
+            f.className = 'mc3d-f is-' + n;
+            f.style.cssText = `width:${px(fw)};height:${px(fh)};margin:${px(-fh / 2)} 0 0 ${px(-fw / 2)};transform:${tr};background:${col}`;
+            bx.appendChild(f);
+          });
+        return bx;
+      };
+      add('is-hat', 0, -14.6, 0, 0, solid(9, 1.6, 9, '#f2f2f2'));
+      add('is-hat', 0.3, -16.8, -0.3, 0, solid(7, 3, 7, '#d6262b'));
+      add('is-hat', 1, -19.3, -0.8, 0, solid(5, 2, 5, '#c81e24'));
+      add('is-hat', 2, -20.8, -1.2, 0, solid(3, 1.4, 3, '#b91c1c'));
+      add('is-hat', 3, -21.8, -1.4, 0, solid(2, 2, 2, '#f5f5f5'));
+    }
     // skins antiguas (64x32) no tienen brazo ni pierna izquierdos: se repiten los derechos
     const old = TH === 32;
     add('is-arm-r', -4 - AW / 2, 0, 0, -6, box(AW, 12, 4, 40, 16, skin, 64, TH));
