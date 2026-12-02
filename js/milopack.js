@@ -272,4 +272,43 @@
       inv.closest('.probador').style.setProperty('--pk', cur.dataset.rgb);
     }
   }
+
+  // 24. Guia de instalacion: pasos que se pasan uno a uno
+  const guide = document.getElementById('guide');
+  if (guide) {
+    const steps = [...guide.querySelectorAll('.guide-step')];
+    const prev = guide.querySelector('[data-dir="-1"]'), next = guide.querySelector('[data-dir="1"]');
+    const dots = [...guide.querySelectorAll('.guide-dot')];
+    let cur = 0;
+    const show = (n) => {
+      if (n < 0 || n >= steps.length || n === cur) return;
+      const dir = n > cur ? 1 : -1;
+      steps[cur].hidden = true; steps[cur].classList.remove('is-cur', 'is-in');
+      cur = n;
+      const st = steps[cur];
+      st.hidden = false; st.classList.add('is-cur');
+      if (!reduceMotion) { st.style.setProperty('--from', `${dir * 18}px`); st.classList.remove('is-in'); void st.offsetWidth; st.classList.add('is-in'); }
+      prev.disabled = cur === 0; next.disabled = cur === steps.length - 1;
+      dots.forEach((d, k) => (k === cur ? d.setAttribute('aria-current', 'step') : d.removeAttribute('aria-current')));
+    };
+    prev.addEventListener('click', () => show(cur - 1));
+    next.addEventListener('click', () => show(cur + 1));
+    dots.forEach((d) => d.addEventListener('click', () => show(+d.dataset.go)));
+    guide.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
+    // deslizar con el dedo
+    let sx = null;
+    guide.querySelector('.guide-stage').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    guide.querySelector('.guide-stage').addEventListener('touchend', (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+    // las animaciones solo cuando se ve
+    new IntersectionObserver((e) => guide.classList.toggle('is-on', e[0].isIntersecting)).observe(guide);
+    // el nombre del archivo sigue al color elegido
+    document.addEventListener('om:pack', (e) => {
+      const b = document.querySelector(`[data-pack="${e.detail.id}"]`);
+      const nm = document.getElementById('guideName');
+      if (b && nm) nm.textContent = `miloPack ${b.dataset.name} [32x].zip`;
+    });
+    const curBtn = document.querySelector('#packShow [data-pack][aria-checked="true"]');
+    if (curBtn) document.getElementById('guideName').textContent = `miloPack ${curBtn.dataset.name} [32x].zip`;
+  }
+
 })();
