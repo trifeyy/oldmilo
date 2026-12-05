@@ -57,6 +57,7 @@ const CONFIG = {
 
   // 2b. Navidad: del 1 de diciembre al 6 de enero (hora de Espana)
   const isXmas = now.m === 12 || (now.m === 1 && now.d <= 6);
+  if (isBirthday) root.classList.add('is-birthday');
   if (isXmas) {
     root.classList.add('is-xmas');
     if (!reduceMotion) {
@@ -73,8 +74,8 @@ const CONFIG = {
       }
       document.body.appendChild(snow);
     }
-    // gorro navideño en la foto de la portada
-    document.querySelectorAll('.avatar-wrap').forEach((w) => {
+    // gorro navideño en la foto de la portada (el día del cumple va el de fiesta)
+    if (!isBirthday) document.querySelectorAll('.avatar-wrap').forEach((w) => {
       const h = document.createElement('span');
       h.className = 'xmas-hat';
       h.setAttribute('aria-hidden', 'true');
@@ -82,6 +83,27 @@ const CONFIG = {
       w.appendChild(h);
     });
   }
+  // 2c. Cumpleaños: gorro de fiesta y aviso debajo del nombre
+  if (isBirthday) {
+    const years = now.y - Number(CONFIG.birthDate.slice(0, 4));
+    document.querySelectorAll('.avatar-wrap').forEach((w) => {
+      const h = document.createElement('span');
+      h.className = 'party-hat';
+      h.setAttribute('aria-hidden', 'true');
+      h.innerHTML = '<svg viewBox="0 0 40 52"><path d="M20 4 36 46H4z" fill="var(--accent)"/><path d="M20 4 36 46H26z" fill="#000" opacity=".18"/><path d="M11 27l14-6M8 36l20-8M6 44l26-10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/><rect x="2" y="43" width="36" height="7" rx="3.5" fill="#fff"/><circle cx="20" cy="5" r="5" fill="#ffd84a"/></svg>';
+      w.appendChild(h);
+    });
+    const name = document.querySelector('#tiltCard .username');
+    if (name) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bday-pill';
+      b.innerHTML = `<span aria-hidden="true">🎂</span> ${L(`Hoy cumplo ${years}`, `I turn ${years} today`)}`;
+      b.addEventListener('click', () => { if (window.OM && OM.confetti) OM.confetti(); });
+      (name.closest('.username-container') || name).insertAdjacentElement('afterend', b);
+    }
+  }
+
   const daysLeft = (() => {
     const t = Date.UTC(now.y, now.m - 1, now.d);
     let next = Date.UTC(now.y, bMonth - 1, bDay);
@@ -711,7 +733,7 @@ const CONFIG = {
     let seen = false;
     try { seen = sessionStorage.getItem('om-cumple'); sessionStorage.setItem('om-cumple', '1'); } catch (e) { }
     if (!seen) {
-      setTimeout(confetti, root.classList.contains('no-loader') ? 500 : 4200);
+      setTimeout(confetti, 700);
     }
   }
 

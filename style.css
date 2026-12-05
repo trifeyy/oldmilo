@@ -3484,3 +3484,60 @@ body.loaded .avatar-wrap.animate-item { transform: none; }
   padding: 1.5px;
   background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--accent-rgb), 1), rgba(var(--accent-rgb), 0.35) 40%, transparent 70%);
 }
+
+/* =========================================================
+   CUMPLEAÑOS (12 dic), MENÚ Y DISCORD DESCONECTADO
+   ========================================================= */
+/* 1. Gorro de fiesta en la foto */
+.party-hat { position: absolute; z-index: 3; left: 50%; top: -24px; width: 40px; margin-left: 2px; transform: rotate(16deg); transform-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)); }
+.party-hat svg { width: 100%; height: auto; display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .party-hat { animation: hat-bop 2.4s ease-in-out infinite; }
+}
+@keyframes hat-bop { 50% { transform: rotate(10deg) translateY(-2px); } }
+
+/* 2. Aviso debajo del nombre */
+.bday-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 6px auto 4px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: #fff;
+  font: 600 13px/1 'Inter', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 0 24px -6px rgba(var(--accent-rgb), 0.6);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.bday-pill:hover { transform: translateY(-1px) scale(1.03); background: rgba(var(--accent-rgb), 0.24); }
+.is-birthday .local-time { margin-top: 10px; }
+
+/* 3. Botón de menú: tres puntos y texto al pasar el ratón */
+.card-share .ico-dots { fill: currentColor; stroke: none; }
+.card-share[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; top: calc(100% + 7px); left: 50%;
+  translate: -50% -3px;
+  padding: 4px 8px; border-radius: 7px;
+  background: rgba(10, 11, 15, 0.92); border: 1px solid var(--glass-border);
+  color: #fff; font: 500 11px/1.2 'Inter', sans-serif; white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s ease, translate 0.2s ease;
+}
+@media (hover: hover) {
+  .card-share[data-tip]:hover::after, .card-share[data-tip]:focus-visible::after { opacity: 1; translate: -50% 0; }
+}
+
+/* 4. Discord desconectado: fila pequeña y discreta */
+.discord-widget:has(.status-dot[data-status="offline"]) {
+  padding-top: 7px; padding-bottom: 7px;
+  opacity: 0.6;
+  transition: opacity 0.25s ease;
+}
+.discord-widget:has(.status-dot[data-status="offline"]):hover { opacity: 1; }
+.discord-widget:has(.status-dot[data-status="offline"]) .discord-avatar-container,
+.discord-widget:has(.status-dot[data-status="offline"]) .discord-avatar { width: 26px; height: 26px; }
+.discord-widget:has(.status-dot[data-status="offline"]) .discord-info { flex-direction: row; align-items: baseline; gap: 8px; }
+.discord-widget:has(.status-dot[data-status="offline"]) .discord-user { font-size: 13px; }
+.discord-widget:has(.status-dot[data-status="offline"]) .discord-status-text { font-size: 12px; }
