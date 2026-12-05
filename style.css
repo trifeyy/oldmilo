@@ -3541,3 +3541,14 @@ body.loaded .avatar-wrap.animate-item { transform: none; }
 .discord-widget:has(.status-dot[data-status="offline"]) .discord-info { flex-direction: row; align-items: baseline; gap: 8px; }
 .discord-widget:has(.status-dot[data-status="offline"]) .discord-user { font-size: 13px; }
 .discord-widget:has(.status-dot[data-status="offline"]) .discord-status-text { font-size: 12px; }
+
+/* =========================================================
+   LETRA PIXELADA EN LAS ETIQUETAS PEQUEÑAS
+   ========================================================= */
+@font-face { font-family: 'Monocraft'; src: url('/fuentes/monocraft.woff') format('woff'); font-display: swap; }
+.eyebrow, .mc3d-head, .mc3d-ed, .now-k, .hero-stat small, .section-title, .spec-label, .gear-cat, .px-k, .spotify-label, .cmdk-group {
+  font-family: 'Monocraft', ui-monospace, monospace;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  -webkit-font-smoothing: none;
+}
