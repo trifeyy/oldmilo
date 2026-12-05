@@ -241,6 +241,51 @@ const CONFIG = {
     }, { passive: true });
   }
 
+  // 26. Ciclo de día y noche: el fondo cambia con la hora de España
+  const bgEl = document.querySelector('.bg');
+  if (bgEl) {
+    const sky = document.createElement('div');
+    sky.className = 'sky';
+    sky.innerHTML = '<span class="sky-orb"></span>';
+    bgEl.prepend(sky);
+    // 1. colores por hora: [hora, cielo arriba, luz del horizonte]
+    const KEYS = [
+      [0, [6, 7, 15], [45, 60, 150, 0.16]],
+      [5.5, [10, 10, 22], [95, 70, 150, 0.18]],
+      [7.5, [26, 16, 30], [255, 125, 60, 0.3]],
+      [10, [12, 22, 38], [90, 150, 255, 0.2]],
+      [15, [14, 26, 44], [110, 175, 255, 0.22]],
+      [18.5, [24, 18, 34], [255, 150, 80, 0.24]],
+      [20.5, [28, 13, 26], [255, 75, 95, 0.3]],
+      [22.5, [8, 8, 18], [50, 60, 145, 0.17]],
+      [24, [6, 7, 15], [45, 60, 150, 0.16]]
+    ];
+    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    const paint = () => {
+      let h = 12;
+      try {
+        const p = new Intl.DateTimeFormat('es-ES', { timeZone: CONFIG.timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+        const g = (t) => +((p.find((x) => x.type === t) || {}).value || 0);
+        h = g('hour') + g('minute') / 60;
+      } catch (e) { }
+      let i = 0;
+      while (i < KEYS.length - 2 && KEYS[i + 1][0] <= h) i++;
+      const [h0, c0, l0] = KEYS[i], [h1, c1, l1] = KEYS[i + 1];
+      const t = (h - h0) / (h1 - h0);
+      const c = mix(c0, c1, t).map(Math.round), l = mix(l0, l1, t);
+      sky.style.setProperty('--sky', `rgb(${c})`);
+      sky.style.setProperty('--glow', `rgba(${l.slice(0, 3).map(Math.round)}, ${l[3].toFixed(3)})`);
+      // 2. sol de 7 a 20 h, luna el resto; recorre un arco de izquierda a derecha
+      const day = h >= 7 && h < 20;
+      const f = day ? (h - 7) / 13 : ((h >= 20 ? h - 20 : h + 4) / 11);
+      sky.classList.toggle('is-day', day);
+      sky.style.setProperty('--ox', (8 + f * 84).toFixed(1) + '%');
+      sky.style.setProperty('--oy', (34 - Math.sin(f * Math.PI) * 24).toFixed(1) + '%');
+    };
+    paint();
+    setInterval(paint, 60000);
+  }
+
   // 5. Control de Modales
   const FOCUSABLE = 'a[href]:not([hidden]), button:not([disabled]), [tabindex]:not([tabindex="-1"])';
   const main = document.querySelector('main');

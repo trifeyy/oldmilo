@@ -3541,3 +3541,29 @@ body.loaded .avatar-wrap.animate-item { transform: none; }
 .discord-widget:has(.status-dot[data-status="offline"]) .discord-info { flex-direction: row; align-items: baseline; gap: 8px; }
 .discord-widget:has(.status-dot[data-status="offline"]) .discord-user { font-size: 13px; }
 .discord-widget:has(.status-dot[data-status="offline"]) .discord-status-text { font-size: 12px; }
+
+/* =========================================================
+   CICLO DE DÍA Y NOCHE (fondo según la hora de España)
+   ========================================================= */
+/* 1. Color del cielo y luz en el horizonte */
+.sky {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 60% at 50% 110%, var(--glow, transparent), transparent 70%),
+    linear-gradient(180deg, var(--sky, #08090c), #08090c 85%);
+  transition: background 2s ease;
+}
+/* 2. Sol o luna, muy suaves */
+.sky-orb {
+  position: absolute; left: var(--ox, 80%); top: var(--oy, 20%);
+  width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f4f1ea, #c9cbd6 70%);
+  box-shadow: 0 0 40px 8px rgba(200, 210, 255, 0.12), inset -10px -6px 0 rgba(0, 0, 0, 0.18);
+  opacity: 0.35;
+}
+.sky.is-day .sky-orb {
+  background: radial-gradient(circle, #fff3c4, #ffc35a 70%);
+  box-shadow: 0 0 70px 24px rgba(255, 190, 90, 0.22);
+  opacity: 0.45;
+}
+@media (max-width: 700px) { .sky-orb { width: 34px; height: 34px; margin: -17px 0 0 -17px; } }
