@@ -203,6 +203,22 @@ const CONFIG = {
     });
   }
 
+  // 25. Fondo de la portada: los objetos se mueven un poco con el ratón
+  const deco = document.querySelector('.bg-deco');
+  if (deco && finePointer && !reduceMotion) {
+    let raf = 0, px = 0, py = 0;
+    addEventListener('pointermove', (e) => {
+      px = e.clientX / innerWidth - 0.5;
+      py = e.clientY / innerHeight - 0.5;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        deco.style.setProperty('--px', px.toFixed(3));
+        deco.style.setProperty('--py', py.toFixed(3));
+      });
+    }, { passive: true });
+  }
+
   // 5. Control de Modales
   const FOCUSABLE = 'a[href]:not([hidden]), button:not([disabled]), [tabindex]:not([tabindex="-1"])';
   const main = document.querySelector('main');
