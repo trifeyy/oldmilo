@@ -104,6 +104,77 @@ const CONFIG = {
     }
   }
 
+  // 2d. Nochevieja: cuenta atrás el 31 y fuegos artificiales a las 00:00 (hora de España)
+  const nyName = document.querySelector('#tiltCard .username');
+  if (nyName && ((now.m === 12 && now.d === 31) || (now.m === 1 && now.d === 1))) {
+    // 1. segundos que faltan para medianoche en Madrid
+    const secsLeft = () => {
+      const p = new Intl.DateTimeFormat('en-GB', { timeZone: CONFIG.timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+      const g = (t) => +((p.find((x) => x.type === t) || {}).value || 0);
+      return 86400 - (g('hour') * 3600 + g('minute') * 60 + g('second'));
+    };
+    // 2. fuegos artificiales en un canvas por encima de todo, sin bloquear clics
+    const fireworks = (ms = 9000) => {
+      if (reduceMotion || document.querySelector('.ny-canvas')) return;
+      const cv = document.createElement('canvas');
+      cv.className = 'ny-canvas';
+      cv.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(cv);
+      const cx = cv.getContext('2d');
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const fit = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+      fit(); addEventListener('resize', fit);
+      const cols = ['255,90,90', '255,210,90', '120,200,255', '200,140,255', '255,255,255'];
+      const ps = [];
+      const burst = () => {
+        const x = innerWidth * (0.12 + Math.random() * 0.76), y = innerHeight * (0.12 + Math.random() * 0.35);
+        const c = cols[(Math.random() * cols.length) | 0], n = 46 + ((Math.random() * 24) | 0);
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2, v = 2 + Math.random() * 2.6;
+          ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c });
+        }
+      };
+      const end = performance.now() + ms;
+      let next = 0;
+      const tick = (t) => {
+        if (t < end && t > next) { burst(); next = t + 380 + Math.random() * 520; }
+        cx.globalCompositeOperation = 'destination-out';
+        cx.fillStyle = 'rgba(0,0,0,0.22)';
+        cx.fillRect(0, 0, innerWidth, innerHeight);
+        cx.globalCompositeOperation = 'lighter';
+        for (let i = ps.length - 1; i >= 0; i--) {
+          const q = ps[i];
+          q.x += q.vx; q.y += q.vy; q.vx *= 0.975; q.vy = q.vy * 0.975 + 0.045; q.life -= 0.013;
+          if (q.life <= 0) { ps.splice(i, 1); continue; }
+          cx.fillStyle = `rgba(${q.c},${q.life.toFixed(2)})`;
+          cx.fillRect(q.x, q.y, 2.4, 2.4);
+        }
+        if (t < end || ps.length) requestAnimationFrame(tick);
+        else { removeEventListener('resize', fit); cv.remove(); }
+      };
+      requestAnimationFrame(tick);
+    };
+    // 3. aviso debajo del nombre: cuenta atrás o felicitación
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'bday-pill ny-pill';
+    pill.addEventListener('click', () => fireworks(5000));
+    (nyName.closest('.username-container') || nyName).insertAdjacentElement('afterend', pill);
+    const year = now.m === 12 ? now.y + 1 : now.y;
+    const happy = () => { pill.innerHTML = `<span aria-hidden="true">🎆</span> ${L(`¡Feliz ${year}!`, `Happy ${year}!`)}`; };
+    if (now.m === 1) { happy(); setTimeout(() => fireworks(), 800); }
+    else {
+      const two = (n) => String(n).padStart(2, '0');
+      const paint = () => {
+        const s = secsLeft();
+        if (s <= 0 || s >= 86400) { clearInterval(iv); happy(); fireworks(15000); return; }
+        pill.innerHTML = `<span aria-hidden="true">⏳</span> ${L(`${year} en`, `${year} in`)} <span class="ny-time">${two((s / 3600) | 0)}:${two(((s % 3600) / 60) | 0)}:${two(s % 60)}</span>`;
+      };
+      const iv = setInterval(paint, 1000);
+      paint();
+    }
+  }
+
   const daysLeft = (() => {
     const t = Date.UTC(now.y, now.m - 1, now.d);
     let next = Date.UTC(now.y, bMonth - 1, bDay);
