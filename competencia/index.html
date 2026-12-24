@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>El Wordle de La Competencia</title>
-<meta name="description" content="Juego de adivinar palabras de 5, 6 o 7 letras en español, tipo Wordle, con temática de pizzería. Tiene palabra del día, partidas sin límite, un modo con palabras de la carta y retos por enlace. Fondo negro con el logo dorado de la pizzería y una pizza de seis porciones que pierde una con cada fallo.">
+<meta name="description" content="Juego de adivinar palabras de 5, 6 o 7 letras en español, tipo Wordle, con temática de pizzería. Tiene palabra del día, partidas sin límite, un modo con palabras de la carta, retos por enlace y un juego de adivinar la pizza por sus ingredientes. Fondo negro con el logo dorado de la pizzería y una pizza de seis porciones que pierde una con cada fallo.">
 <meta name="theme-color" content="#0b0c0e">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -65,8 +65,8 @@ nav button{min-height:44px;padding:0 14px;border-radius:22px;background:var(--go
 </header>
 <style>
 main{--n:5;--w:calc((100vw - 48px)/var(--n));--t:clamp(33px,min(var(--w),calc((100svh - 477px)/6)),60px);background:var(--panel);border-radius:22px 22px 0 0;padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
-#modos{display:flex;gap:4px;width:100%;max-width:440px}
-#modos button{flex:1 1 auto;min-height:44px;padding:0 6px;border-radius:12px;font-weight:500;font-size:16px;color:var(--soft)}
+#modos{display:flex;gap:clamp(0px,1vw,4px);width:100%;max-width:440px}
+#modos button{flex:1 1 auto;min-height:44px;padding:0 clamp(3px,1.3vw,8px);white-space:nowrap;border-radius:12px;font-weight:500;font-size:clamp(14px,4.1vw,16px);color:var(--soft)}
 #modos button[aria-pressed=true]{background:var(--pri);color:var(--on)}
 .info{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:440px;min-height:44px;padding:0 8px}
 #msg{margin:0;flex:1;font-weight:500;line-height:1.2;font-size:16px}
@@ -94,7 +94,7 @@ main{--n:5;--w:calc((100vw - 48px)/var(--n));--t:clamp(33px,min(var(--w),calc((1
 @media(min-width:820px){main{--t:clamp(40px,calc((100svh - 330px)/6),62px);border-radius:0;padding:18px 24px;justify-content:center}#tab{margin:4px 0 10px}}
 </style>
 <main>
- <div id="modos" role="group" aria-label="Modo de juego"><button data-m="dia">Del día</button><button data-m="libre">Sin límite</button><button data-m="carta">De la carta</button><button data-m="reto">Reto</button></div>
+ <div id="modos" role="group" aria-label="Modo de juego"><button data-m="dia">Del día</button><button data-m="libre">Sin límite</button><button data-m="carta">Carta</button><button data-m="reto">Reto</button><button data-m="pizza">¿Qué pizza?</button></div>
  <div class="info"><p id="msg"></p><div id="largo" role="group" aria-label="Número de letras"><button data-n="5" aria-label="5 letras">5</button><button data-n="6" aria-label="6 letras">6</button><button data-n="7" aria-label="7 letras">7</button></div><button id="bPista">Pista</button></div>
  <div id="tab" aria-label="Tablero"></div>
  <p id="voz" class="sr" aria-live="polite"></p>
@@ -115,10 +115,41 @@ main{--n:5;--w:calc((100vw - 48px)/var(--n));--t:clamp(33px,min(var(--w),calc((1
 .bs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .b1,.b2{min-height:46px;padding:0 20px;border-radius:24px;font-weight:700}
 .b1{background:var(--pri);color:var(--on)}.b2{background:var(--key)}
-#copia{width:100%;height:120px;font:16px/1.3 monospace;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:8px}
+#copia,#qCopia{width:100%;height:120px;font:16px/1.3 monospace;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:8px}
 </style>
  <div id="tec" aria-label="Teclado"></div>
  <section id="fin" hidden><h2 id="fT"></h2><p id="fP"></p><p id="fC" hidden></p><div class="bs"><button class="b1" id="bOtra">Otra palabra</button><button class="b2" id="bCopia">Copiar resultado</button></div><textarea id="copia" readonly hidden aria-label="Resultado para copiar"></textarea></section>
+<style>
+#qp{width:100%;max-width:440px;display:grid;gap:7px;margin:auto 0}
+.com{background:var(--gold);color:#17140f;padding:9px 16px 20px;border-radius:6px 6px 0 0;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100% repeat-x;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100% repeat-x}
+.cab{display:flex;justify-content:space-between;gap:12px;font-weight:600;border-bottom:2px dashed #17140f66;padding-bottom:6px}
+.com h2{font:400 36px/1 "Grand Hotel",cursive;margin:7px 0 1px}
+#qB{margin:0 0 5px;line-height:1.25}
+#qI{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;align-content:start;min-height:98px}
+#qI li{min-height:30px;display:flex;align-items:center;font-weight:600;line-height:1.1;border-bottom:1px solid #17140f40}
+#qI li.x{font-weight:400;border-bottom-style:dashed}
+#qI li.nu{animation:sale .35s ease-out}
+#qI.lis{display:block}#qI.lis li{display:block;padding:5px 0;font-weight:400;line-height:1.25}
+@keyframes sale{from{opacity:0;transform:translateY(-8px)}}
+#qM{margin:0;min-height:40px;display:grid;place-items:center;text-align:center;font-weight:500;line-height:1.2}
+#qM.mal{color:light-dark(#a51d14,#ff9a8c)}
+#qO{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#qO button{min-height:45px;padding:4px 8px;border-radius:12px;background:var(--key);font-weight:600;line-height:1.1}
+#qO button:disabled{cursor:default;opacity:.6}
+#qO .no{background:var(--no);color:var(--nok);text-decoration:line-through;opacity:1!important}
+#qO .ok{background:var(--ok);color:#fff;opacity:1!important}
+#qp .bs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+#qp .b1,#qp .b2{padding:0 10px}
+#qp .b2:disabled{opacity:.55;cursor:default}
+@media(max-width:819px) and (max-height:690px){#qp{gap:6px;padding:0}.com{padding:7px 14px 18px}.com h2{font-size:30px;margin:6px 0 0}#qB{margin-bottom:4px}#qI li{min-height:26px}#qI{min-height:86px}#qM{min-height:34px}#qO button{min-height:44px}#qO{gap:6px}}
+</style>
+ <section id="qp" hidden>
+  <div class="com"><div class="cab"><span id="qN"></span><span id="qS"></span></div><h2 id="qT"></h2><p id="qB"></p><ul id="qI"></ul></div>
+  <p id="qM" aria-live="polite"></p>
+  <div id="qO"></div>
+  <div class="bs"><button class="b2" id="qPista">Otro ingrediente (-1)</button><button class="b2" id="qC">Copiar resultado</button><button class="b1" id="qSig">Siguiente comanda</button></div>
+  <textarea id="qCopia" readonly hidden aria-label="Resultado para copiar"></textarea>
+ </section>
 </main>
 </div>
 <style>
@@ -131,7 +162,7 @@ dialog p{margin:0 0 12px}
 .sw{display:flex;align-items:center;gap:12px;min-height:48px;margin:4px 0 14px;font-weight:500}
 .sw input{width:24px;height:24px;accent-color:var(--ok);flex:none}
 .cif{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}
-.cif div{display:flex;flex-direction:column-reverse}
+.cif div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .cif dt{font-size:14px;color:var(--soft);line-height:1.2}.cif dd{margin:0;font-weight:700;font-size:28px;line-height:1.1}
 .bar{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:center;margin-bottom:5px;font-weight:700}
 .bar i{display:block;font-style:normal;background:var(--no);color:var(--nok);border-radius:6px;padding:2px 8px;text-align:right;min-width:28px}
@@ -150,12 +181,13 @@ a.b1{display:grid;place-items:center;text-decoration:none}
  <div class="ej"><span class="c near">R</span><span>Amarillo queso: está en la palabra, pero en otro sitio.</span></div>
  <div class="ej"><span class="c no">S</span><span>Tostada: la letra no está.</span></div>
  <p>Las tildes no cuentan (LIMON vale por LIMÓN) y la Ñ es una letra aparte. Una letra puede repetirse. Tienes una pista por partida.</p>
- <p>En De la carta salen pizzas, ingredientes y platos de La Competencia.</p>
+ <p>En Carta salen pizzas, ingredientes y platos de La Competencia.</p>
  <p>Cada día hay una palabra de 5, otra de 6 y otra de 7 letras. Son las mismas para todos y cambian a medianoche.</p>
  <p>En Reto le mandas a un compañero una palabra secreta para que la adivine.</p>
+ <p>En ¿Qué pizza? te llega una comanda con ingredientes y dices de qué pizza es. Son 10 por turno. Empiezas cada una con 6 porciones: pedir otro ingrediente cuesta 1, y fallar, 2.</p>
  <label class="sw"><input type="checkbox" id="dificil"> Modo difícil: obliga a usar las letras ya descubiertas</label>
  <button class="b1" data-x>A jugar</button></dialog>
-<dialog id="dMarca" aria-labelledby="hM"><h2 id="hM">Marcador</h2><p id="mModo"></p><dl class="cif" id="cif"></dl><p>Aciertos por intento</p><div id="dist"></div><button class="b1" data-x>Cerrar</button></dialog>
+<dialog id="dMarca" aria-labelledby="hM"><h2 id="hM">Marcador</h2><p id="mModo"></p><dl class="cif" id="cif"></dl><p id="mT">Aciertos por intento</p><div id="dist"></div><button class="b1" data-x>Cerrar</button></dialog>
 <dialog id="dReto" aria-labelledby="hR"><h2 id="hR">Reta a un compañero</h2>
  <p>Escribe una palabra secreta de 5, 6 o 7 letras y mándale el enlace. La palabra no se ve en él.</p>
  <form id="fReto"><label for="rP">Palabra secreta</label><input id="rP" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><label for="rN">Tu nombre (opcional)</label><input id="rN" maxlength="14" autocomplete="off" enterkeyhint="done"><p id="rE" role="alert"></p><button class="b1">Crear enlace</button></form>
@@ -163,13 +195,13 @@ a.b1{display:grid;place-items:center;text-decoration:none}
  <button class="b2 t" data-x>Cerrar</button></dialog>
 
 <script src="palabras.js"></script>
-<script src="carta.js"></script>
+<script src="carta.js?231c3b"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='competencia-wordle-v1';
 const norm=w=>w.replace(/[áàä]/g,'a').replace(/[éè]/g,'e').replace(/[íï]/g,'i').replace(/[óò]/g,'o').replace(/[úü]/g,'u');
 const PALABRAS=window.PALABRAS={5:{dia:DIA,mas:MAS,carta:CARTA,dic:DIC}};
-const NOM={dia:'Palabra del día',libre:'Sin límite',carta:'De la carta',reto:'Reto'};
+const NOM={dia:'Palabra del día',libre:'Sin límite',carta:'Carta',reto:'Reto',pizza:'¿Qué pizza es?'};
 const RAIZ=location.href.split(/[?#]/)[0];
 const ORD=['1.ª','2.ª','3.ª','4.ª','5.ª','6.ª','7.ª'];
 const quieto=matchMedia('(prefers-reduced-motion:reduce)');
@@ -197,7 +229,7 @@ const guarda=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const carga=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
 const hoy=()=>{const d=new Date;return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,24))/864e5)};
 /* cada modo guarda su partida por longitud; las de 5 usan el nombre del modo a secas */
-const N=()=>S.m==='reto'?norm(S.g.reto.s).length:S.n;
+const N=()=>S.m==='reto'?norm(S.g.reto.s).length:S.m==='pizza'?5:S.n;
 const id=()=>S.m==='reto'?'reto':S.m+(S.n===5?'':S.n),P=()=>PALABRAS[N()],pos=()=>[...Array(N()).keys()];
 const abre=n=>PALABRAS[n]?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src=`palabras${n}.js`;e.onload=()=>PALABRAS[n]?ok():no();e.onerror=()=>{e.remove();no()};document.head.append(e)});
 const vale=w=>{const p=P();p.set??=new Set([...p.dic.match(new RegExp(`.{${N()}}`,'gu')),...Object.keys(MENU[N()]).map(norm)]);return p.set.has(w)||w===norm(G().s)};
@@ -206,14 +238,14 @@ const deCarta=v=>{const nv=L=>L.filter(w=>!v.includes(w)),a=nv(Object.keys(MENU[
 const donde=w=>Object.entries(MENU[norm(w).length]).find(([k])=>norm(k)===norm(w))?.[1];
 const azar=()=>{const v=S.vistas[id()]||(S.vistas[id()]=[]);if(S.m==='carta'){const L=deCarta(v),w=L[Math.random()*L.length|0];v.push(w);return w}const L=[...P().dia,...P().mas];let w;do w=L[Math.random()*L.length|0];while(v.includes(w));v.push(w);if(v.length>L.length*.7)v.splice(0,v.length>>1);return w};
 const nueva=()=>{const n=hoy(),D=P().dia,d=S.m==='dia';S.g[id()]={k:d?n:0,s:d?D[((n%D.length)+D.length)%D.length]:azar(),r:[],h:-1,fin:0};cur='';guarda()};
-const G=()=>{if(S.m==='reto')return S.g.reto;const g=S.g[id()];if(!g||(S.m==='dia'&&g.k!==hoy()))nueva();return S.g[id()]};
+const G=()=>{if(S.m==='pizza')return null;if(S.m==='reto')return S.g.reto;const g=S.g[id()];if(!g||(S.m==='dia'&&g.k!==hoy()))nueva();return S.g[id()]};
 const stat=()=>S.st[id()]||(S.st[id()]={j:0,v:0,r:0,mejor:0,ult:null,d:[0,0,0,0,0,0]});
 const puntua=(w,s)=>{const o=Array(s.length).fill('no'),q=[...s];[...w].forEach((c,i)=>{if(c===s[i]){o[i]='ok';q[i]=0}});[...w].forEach((c,i)=>{if(o[i]!=='ok'){const k=q.indexOf(c);if(k>=0){o[i]='near';q[k]=0}}});return o};
 
 /* ---------- pintar ---------- */
 const di=(t,mal)=>{aviso={t,mal};clearTimeout(tAviso);tAviso=setTimeout(()=>{aviso=null;info()},2600);info();$('voz').textContent=t};
 const titulo=()=>{const g=G();return S.m==='dia'?`Palabra n.º ${g.k+1}`:S.m==='reto'&&g.de?`Reto de ${g.de}`:NOM[S.m]};
-const info=()=>{const g=G(),q=6-g.r.length;$('msg').className=aviso?.mal?'mal':'';
+const info=()=>{if(S.m==='pizza')return;const g=G(),q=6-g.r.length;$('msg').className=aviso?.mal?'mal':'';
  $('msg').textContent=aviso?aviso.t:g.fin?titulo():((t,c)=>t?`${t}: ${c}`:c[0].toUpperCase()+c.slice(1))(S.m==='dia'?`N.º ${g.k+1}`:S.m==='reto'?titulo():'',q===1?'queda 1 porción':`quedan ${q} porciones`);
  $('bPista').disabled=g.h>=0||!!g.fin};
 const TILE={ok:'en su sitio',near:'en otro sitio',no:'no está'};
@@ -222,14 +254,57 @@ const tablero=()=>{const g=G(),s=norm(g.s);$('tab').innerHTML=[0,1,2,3,4,5].map(
 const FILAS=['qwertyuiop','asdfghjklñ','>zxcvbnm<'];
 const teclado=()=>{const g=G(),s=norm(g.s),e={},R={no:1,near:2,ok:3};for(const w of g.r)puntua(w,s).forEach((x,i)=>{if((R[e[w[i]]]||0)<R[x])e[w[i]]=x});
  $('tec').innerHTML=FILAS.map(f=>`<div>${[...f].map(k=>k==='>'?'<button class="w" data-k="Enter">Enviar</button>':k==='<'?'<button class="w" data-k="Backspace" aria-label="Borrar"><svg viewBox="0 0 24 24"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg></button>':`<button data-k="${k}" class="${e[k]||''}"${e[k]?` aria-label="${k}, ${TILE[e[k]]}"`:''}>${k}</button>`).join('')}</div>`).join('')};
-const porciones=()=>{const g=G(),n=6-g.r.length+(g.fin===1?1:0);document.querySelectorAll('#pizza .s').forEach((e,i)=>e.classList.toggle('gone',i>=n));$('pizza').setAttribute('aria-label',`Pizza con ${n} ${n===1?'porción':'porciones'}`)};
+const porciones=()=>{const g=G(),n=g?6-g.r.length+(g.fin===1?1:0):quedanQ();document.querySelectorAll('#pizza .s').forEach((e,i)=>e.classList.toggle('gone',i>=n));$('pizza').setAttribute('aria-label',`Pizza con ${n} ${n===1?'porción':'porciones'}`)};
 const espera=()=>{const d=new Date,x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),m=Math.ceil((x-d)/6e4);return m>=60?`${m/60|0} h ${m%60} min`:`${m} min`};
 const final=()=>{const g=G();$('tec').hidden=!!g.fin;$('fin').hidden=!g.fin;$('copia').hidden=true;if(!g.fin)return;
  const n=7-g.r.length;$('fT').textContent=g.fin===1?['¡Por los pelos!','¡Bien salvada!','¡Buena hornada!','¡Qué mano tienes!','¡Maestro pizzero!','¡A la primera!'][n-1]:'Te has quedado sin pizza';
  const p=$('fP'),b=document.createElement('b');b.textContent=g.s;p.replaceChildren(g.fin===1?'Has acertado ':'La palabra era ',b,g.fin===1?` y ${n===1?'te sobra 1 porción':`te sobran ${n} porciones`}.`:'.',S.m==='dia'?` Nueva palabra en ${espera()}.`:'');
  const c=donde(g.s);$('fC').hidden=!c;$('fC').textContent=c?`En la carta: ${c}.`:'';
  $('bOtra').textContent=S.m==='dia'?'Jugar sin límite':S.m==='reto'?'Devolver el reto':'Otra palabra';$('bCopia').textContent='Copiar resultado'};
-const pinta=()=>{$('tab').parentNode.style.setProperty('--n',N());$('largo').hidden=S.m==='reto';document.querySelectorAll('#largo button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===S.n));document.querySelectorAll('#modos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));$('dificil').checked=S.dificil;info();tablero();teclado();porciones();final()};
+const pinta=()=>{const q=S.m==='pizza';$('tab').hidden=document.querySelector('.info').hidden=q;$('qp').hidden=!q;$('tab').parentNode.style.setProperty('--n',N());$('largo').hidden=S.m==='reto';document.querySelectorAll('#largo button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===S.n));document.querySelectorAll('#modos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));$('dificil').checked=S.dificil;if(q){$('tec').hidden=$('fin').hidden=true;porciones();return pintaQ()}info();tablero();teclado();porciones();final()};
+
+/* ---------- que pizza es: turnos de 10 comandas ---------- */
+const TURNO=10,BASE=['tomate','mozzarella','orégano'],NADA='Nada más';
+const PZ=PIZZAS.map(([n,g,i])=>({n,g,i:i.split(', ')})),PN=new Map(PZ.map(p=>[p.n,p]));
+const raiz=x=>norm(x.toLowerCase()).replace(/s( |$)/g,'$1'),veces={};for(const p of PZ)for(const x of p.i)veces[raiz(x)]=(veces[raiz(x)]||0)+1;
+const baraja=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const enum_=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1);
+const la=n=>/^La /.test(n)?n:'la '+n,Mayus=x=>x[0].toUpperCase()+x.slice(1);
+/* los ingredientes salen de mas comun a mas raro, y el que lleva el nombre de la pizza, al final */
+const delata=(x,n)=>norm(n.toLowerCase()).split(/[ -]/).some(t=>t.length>3&&raiz(x).includes(raiz(t)));
+const extras=p=>[...p.i.filter(x=>!BASE.includes(x)).sort((a,b)=>delata(a,p.n)-delata(b,p.n)||veces[raiz(b)]-veces[raiz(a)]),NADA];
+const parecido=(a,b)=>{const B=new Set(b.i.map(raiz)),k=a.i.filter(x=>B.has(raiz(x))).length;return k/(a.i.length+b.i.length-k)};
+const opciones=p=>baraja([p.n,...baraja(PZ.filter(x=>x!==p).sort((a,b)=>parecido(b,p)-parecido(a,p)).slice(0,9)).slice(0,5).map(x=>x.n)]);
+const Q=()=>{const q=S.q||(S.q={bolsa:[],res:[],act:null,sum:false,st:{t:0,rec:0,j:0,v:0,p:{}}});if(q.act&&!q.act.o.every(n=>PN.has(n)))q.act=null;q.res=q.res.filter(r=>PN.has(r.n));if(!q.act)saca(q);return q};
+/* la bolsa pasa por todas las pizzas antes de repetir, y las falladas vuelven a entrar */
+const saca=q=>{const ya=new Set(q.res.map(r=>r.n)),busca=()=>q.bolsa.findIndex(n=>PN.has(n)&&!ya.has(n));let i=busca();if(i<0){q.bolsa.push(...baraja(PZ.map(p=>p.n).filter(n=>!q.bolsa.includes(n))));i=busca()}const n=q.bolsa.splice(i,1)[0];q.act={n,o:opciones(PN.get(n)),vis:1,mal:[],p:6,fin:0,msg:''};guarda()};
+const totalQ=q=>q.res.reduce((a,r)=>a+r.p,0),quedanQ=()=>{const q=Q();return q.sum?Math.round(totalQ(q)/TURNO):q.act.p};
+const cierra=(q,bien)=>{const a=q.act,t=q.st,x=t.p[a.n]||(t.p[a.n]=[0,0]);a.fin=bien?1:2;if(!bien){a.p=0;q.bolsa.push(a.n)}q.res.push({n:a.n,p:a.p});t.j++;x[0]++;if(bien){t.v++;x[1]++}
+ if(q.res.length>=TURNO){t.t++;q.record=totalQ(q)>t.rec;t.rec=Math.max(t.rec,totalQ(q))}};
+const elige=n=>{const q=Q(),a=q.act;if(a.fin||q.sum||a.mal.includes(n))return;const p=PN.get(a.n);a.malo=0;
+ if(n===a.n){a.msg=`${['¡Por los pelos!','¡Por los pelos!','¡Sale del horno!','¡Marchando!','¡Qué ojo tienes!','¡Cantada!'][a.p-1]} Te llevas ${a.p===1?'1 porción':`${a.p} porciones`}.`;cierra(q,true)}
+ else{a.mal.push(n);a.p=Math.max(0,a.p-2);a.malo=1;if(!a.p){a.msg=`Se ha quemado. Era ${la(a.n)}.`;cierra(q,false)}
+  else{const B=new Set(p.i.map(raiz)),d=PN.get(n).i.filter(x=>!B.has(raiz(x))&&!BASE.includes(x)).sort((x,y)=>veces[raiz(x)]-veces[raiz(y)])[0];a.msg=`No es ${la(n)}: ${d?`esa lleva ${d}`:'esta lleva más cosas'}.`;if(a.vis<extras(p).length)a.vis++}}
+ guarda();pinta()};
+const otroIng=()=>{const a=Q().act;if(a.fin||a.p<2||a.vis>=extras(PN.get(a.n)).length)return;a.vis++;a.p--;a.msg='';a.malo=0;guarda();pinta()};
+const sigueQ=()=>{const q=Q();if(q.sum){q.sum=false;q.res=[];saca(q)}else if(!q.act.fin)return;else if(q.res.length>=TURNO)q.sum=true;else saca(q);guarda();pinta()};
+let vistos=0;
+const pintaQ=()=>{const q=Q(),a=q.act,p=PN.get(a.n),t=totalQ(q),fin=!!a.fin,ex=extras(p),I=$('qI');$('qCopia').hidden=true;$('qC').textContent='Copiar resultado';
+ $('qC').hidden=!q.sum;$('qPista').hidden=fin||q.sum;$('qSig').hidden=!fin;$('qO').hidden=q.sum;I.className=q.sum?'lis':'';$('qM').className='';
+ $('qSig').textContent=q.sum?'Otro turno':q.res.length>=TURNO?'Ver el turno':'Siguiente comanda';
+ if(q.sum){const b=q.res.filter(r=>r.p).length,rep=q.res.filter(r=>r.p<3).sort((x,y)=>x.p-y.p).slice(0,3);
+  $('qN').textContent='Turno terminado';$('qS').textContent=`Récord: ${q.st.rec}`;$('qT').textContent=`${t} de ${TURNO*6} porciones`;$('qB').textContent=`Has acertado ${b} de ${TURNO} pizzas.${rep.length?' Repasa estas:':''}`;
+  I.innerHTML=rep.length?rep.map(r=>`<li><b>${r.n}:</b> ${enum_(PN.get(r.n).i)}</li>`).join(''):'<li>No tienes nada que repasar.</li>';$('qM').textContent=q.record?'¡Nuevo récord!':t>=50?'¡Turno redondo!':'Las que fallas vuelven a salir en los próximos turnos.';return}
+ $('qN').textContent=`Comanda ${q.res.length+(fin?0:1)} de ${TURNO}`;$('qS').textContent=`${t} ${t===1?'porción':'porciones'}`;$('qT').textContent=fin?a.n:'¿Qué pizza es?';
+ const b=BASE.filter(x=>p.i.includes(x));$('qB').textContent=Mayus(enum_(b))+(fin?'':' y además:');
+ const ver=fin?ex.filter(x=>x!==NADA):ex.slice(0,a.vis),clave=a.n+q.res.length;I.innerHTML=ver.map((x,i)=>`<li class="${i===ver.length-1&&!fin&&vistos!==clave+a.vis?'nu':''}">${Mayus(x)}</li>`).join('')+(fin||a.vis>=ex.length?'':'<li class="x">¿?</li>');vistos=clave+a.vis;
+ $('qM').textContent=a.msg||(a.p===6?'Elige una. Fallar cuesta 2 porciones.':`Te ${a.p===1?'queda 1 porción':`quedan ${a.p} porciones`}.`);if(a.malo)$('qM').className='mal';
+ $('qO').innerHTML=a.o.map(n=>`<button data-p="${n}" class="${a.mal.includes(n)?'no':fin&&n===a.n?'ok':''}"${fin||a.mal.includes(n)?' disabled':''}>${n}</button>`).join('');
+ $('qPista').disabled=a.p<2||a.vis>=ex.length};
+const marcadorQ=()=>{const q=Q(),t=q.st,L=Object.entries(t.p).filter(([n,[j,v]])=>PN.has(n)&&j>v).sort((a,b)=>a[1][1]/a[1][0]-b[1][1]/b[1][0]||b[1][0]-a[1][0]).slice(0,5),s=Object.entries(t.p).filter(([n,x])=>PN.has(n)&&x[1]).length;
+ $('mModo').textContent=NOM.pizza;$('cif').innerHTML=[['Turnos',t.t],['Récord de 60',t.rec],['Aciertos',t.j?Math.round(100*t.v/t.j)+'%':'0%'],[`Pizzas de ${PZ.length}`,s]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+ $('mT').textContent=L.length?'Las que más se te resisten':'Aquí saldrán las pizzas que más se te resistan.';$('dist').innerHTML=L.map(([n,[j,v]])=>`<p><b>${n}</b> (${v} de ${j}): ${enum_(PN.get(n).i)}</p>`).join('');$('dMarca').showModal()};
+const textoQ=()=>{const q=Q();return`¿Qué pizza es? de La Competencia\n${totalQ(q)} de ${TURNO*6} porciones, ${q.res.filter(r=>r.p).length} de ${TURNO} pizzas\n\n${q.res.map(r=>r.p>4?'🟩':r.p?'🟨':'⬛').join('')}`};
 
 /* ---------- jugar ---------- */
 const mal=t=>{di(t,true);const f=$('tab').children[G().r.length];f.classList.remove('mal');void f.offsetWidth;f.classList.add('mal')};
@@ -243,7 +318,7 @@ const enviar=async()=>{const g=G();if(cur.length<N())return mal('Faltan letras')
  if(!quieto.matches){for(const i of pos()){const c=fila[i];c.classList.add('flip');setTimeout(()=>{c.className='c flip '+p[i]},210);await pausa(230)}await pausa(220);
   if(gana){for(const i of pos())setTimeout(()=>{fila[i].className='c bote ok'},i*80);await pausa(850)}}
  lock=false;pinta();$('voz').textContent=[...w].map((c,i)=>`${c}: ${TILE[p[i]]}`).join('. ')+(g.fin?`. ${$('fT').textContent}. ${$('fP').textContent}`:'')};
-const tecla=k=>{const g=G();if(lock||g.fin)return;
+const tecla=k=>{const g=G();if(lock||!g||g.fin)return;
  if(k==='Enter')return enviar();
  if(k==='Backspace'){cur=cur.slice(0,-1);return tablero()}
  k=norm(k.toLowerCase());if(/^[a-zñ]$/.test(k)&&cur.length<N()){cur+=k;tablero()}};
@@ -259,7 +334,7 @@ const descifra=c=>{try{let v=0,n=0;const o=[];for(const x of c){v=v<<5|B32.index
 const irReto=async()=>{if(!lock&&await conPalabras(norm(S.g.reto.s).length))modo('reto')};
 const recibe=c=>{try{history.replaceState(null,'',location.pathname+location.search)}catch{}const r=descifra(c);if(!r)return di('Ese enlace de reto no vale',true);if(S.g.reto?.k!==c)S.g.reto={k:c,s:r.w,de:r.de,r:[],h:-1,fin:0};irReto()};
 const creaReto=()=>{$('fReto').hidden=false;$('rOk').hidden=true;$('rE').textContent='';$('rP').value='';$('rN').value=S.yo||'';if(!$('dReto').open)$('dReto').showModal();$('rP').focus()};
-const marcador=()=>{const t=stat(),M=Math.max(1,...t.d);$('mModo').textContent=S.m==='reto'?'Retos recibidos':`${NOM[S.m]}, ${N()} letras`;
+const marcador=()=>{if(S.m==='pizza')return marcadorQ();$('mT').textContent='Aciertos por intento';const t=stat(),M=Math.max(1,...t.d);$('mModo').textContent=S.m==='reto'?'Retos recibidos':`${NOM[S.m]}, ${N()} letras`;
  $('cif').innerHTML=[['Partidas',t.j],['Aciertos',t.j?Math.round(100*t.v/t.j)+'%':'0%'],['Racha',t.r],['Mejor racha',t.mejor]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  $('dist').innerHTML=t.d.map((n,i)=>`<div class="bar"><span>${i+1}</span><span><i class="${n&&n===M?'max':''}" style="width:${n/M*100}%">${n}</i></span></div>`).join('');$('dMarca').showModal()};
 const texto=()=>{const g=G(),s=norm(g.s),E={ok:'🟩',near:'🟨',no:'⬛'};return`El Wordle de La Competencia\n${titulo()}, ${N()} letras: ${g.fin===1?g.r.length:'X'}/6${g.h>=0?' con pista':''}\n\n${g.r.map(w=>puntua(w,s).map(x=>E[x]).join('')).join('\n')}`};
@@ -271,7 +346,10 @@ $('largo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 suelta('bAyuda',()=>$('dAyuda').showModal());suelta('bMarca',marcador);
 suelta('bPista',()=>{const g=G();if(lock||g.fin||g.h>=0)return;const s=norm(g.s),sab=new Set;for(const w of g.r)puntua(w,s).forEach((x,i)=>x==='ok'&&sab.add(i));const L=pos().filter(i=>!sab.has(i));g.h=L[Math.random()*L.length|0];guarda();tablero();di(`La ${ORD[g.h]} letra es ${s[g.h].toUpperCase()}`)});
 suelta('bOtra',()=>{if(S.m==='dia')return modo('libre');if(S.m==='reto')return creaReto();nueva();pinta()});
-suelta('bCopia',async()=>{const t=texto();try{await navigator.clipboard.writeText(t);$('bCopia').textContent='Copiado'}catch{const c=$('copia');c.value=t;c.hidden=false;c.focus();c.select()}});
+const aCopiar=async(t,b,c)=>{try{await navigator.clipboard.writeText(t);$(b).textContent='Copiado'}catch{c=$(c);c.value=t;c.hidden=false;c.focus();c.select()}};
+suelta('bCopia',()=>aCopiar(texto(),'bCopia','copia'));suelta('qC',()=>aCopiar(textoQ(),'qC','qCopia'));
+suelta('qPista',otroIng);suelta('qSig',sigueQ);
+$('qO').addEventListener('click',e=>{const b=e.target.closest('button');if(b)elige(b.dataset.p)});
 $('fReto').addEventListener('submit',e=>{e.preventDefault();const w=$('rP').value.trim().toLowerCase().normalize('NFC'),de=$('rN').value.replace(/[|<>\n]/g,'').trim(),n=norm(w);
  if(!/^[a-zñ]{5,7}$/.test(n)){$('rE').textContent=/^[a-zñ]+$/.test(n)?`Tiene ${n.length} ${n.length===1?'letra':'letras'}, y hacen falta 5, 6 o 7.`:'Escribe una sola palabra, solo con letras.';return $('rP').focus()}
  S.yo=de;guarda();const l=RAIZ+'#reto-'+codifica(w,de);$('rL').value=l;$('rT').textContent=`Listo. Tu palabra secreta tiene ${n.length} letras.`;$('rC').textContent='Copiar enlace';
