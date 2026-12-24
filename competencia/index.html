@@ -61,7 +61,7 @@ nav button{min-height:44px;padding:0 14px;border-radius:22px;background:#fff;col
 <style>
 main{--n:5;--w:calc((100vw - 48px)/var(--n));--t:clamp(33px,min(var(--w),calc((100svh - 462px)/6)),60px);background:var(--panel);border-radius:22px 22px 0 0;padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
 #modos{display:flex;gap:4px;width:100%;max-width:440px}
-#modos button{flex:1 1 auto;min-height:44px;padding:0 8px;border-radius:12px;font-weight:500;font-size:15px;color:var(--soft)}
+#modos button{flex:1 1 auto;min-height:44px;padding:0 6px;border-radius:12px;font-weight:500;font-size:15px;color:var(--soft)}
 #modos button[aria-pressed=true]{background:var(--red);color:#fff}
 .info{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:440px;min-height:44px;padding:0 8px}
 #msg{margin:0;flex:1;font-weight:500;line-height:1.25;font-size:15px}
@@ -89,7 +89,7 @@ main{--n:5;--w:calc((100vw - 48px)/var(--n));--t:clamp(33px,min(var(--w),calc((1
 @media(min-width:820px){main{--t:clamp(40px,calc((100svh - 330px)/6),62px);border-radius:0;padding:18px 24px;justify-content:center}#tab{margin:4px 0 10px}}
 </style>
 <main>
- <div id="modos" role="group" aria-label="Modo de juego"><button data-m="dia">Del día</button><button data-m="libre">Sin límite</button><button data-m="carta">De la carta</button></div>
+ <div id="modos" role="group" aria-label="Modo de juego"><button data-m="dia">Del día</button><button data-m="libre">Sin límite</button><button data-m="carta">De la carta</button><button data-m="reto">Reto</button></div>
  <div class="info"><p id="msg"></p><div id="largo" role="group" aria-label="Número de letras"><button data-n="5" aria-label="5 letras">5</button><button data-n="6" aria-label="6 letras">6</button><button data-n="7" aria-label="7 letras">7</button></div><button id="bPista">Pista</button></div>
  <div id="tab" aria-label="Tablero"></div>
  <p id="voz" class="sr" aria-live="polite"></p>
@@ -131,6 +131,12 @@ dialog p{margin:0 0 12px}
 .bar i{display:block;font-style:normal;background:var(--no);color:var(--nok);border-radius:6px;padding:2px 8px;text-align:right;min-width:28px}
 .bar i.max{background:var(--ok);color:#fff}
 dialog .b1{width:100%;margin-top:12px}
+#fReto label{display:block;font-weight:500;margin:0 0 4px}
+dialog input:not([type=checkbox]){width:100%;min-height:48px;padding:0 12px;margin-bottom:12px;border:2px solid var(--line);border-radius:12px;background:transparent;color:inherit;font-family:inherit;font-size:16px;font-weight:500}
+#rP{text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+#rE:empty{display:none}#rE{color:light-dark(#a51d14,#ff9a8c);font-weight:500}
+a.b1{display:grid;place-items:center;text-decoration:none}
+.b2.t{width:100%;margin-top:8px}
 </style>
 <dialog id="dAyuda" aria-labelledby="hA"><h2 id="hA">Reglas</h2>
  <p>Elige palabras de 5, 6 o 7 letras y adivina la tuya en 6 intentos. Cada fallo se come una porción de pizza.</p>
@@ -139,9 +145,15 @@ dialog .b1{width:100%;margin-top:12px}
  <div class="ej"><span class="c no">S</span><span>Tostada: la letra no está.</span></div>
  <p>Las tildes no cuentan (LIMON vale por LIMÓN) y la Ñ es una letra aparte. Una letra puede repetirse. Tienes una pista por partida.</p>
  <p>Cada día hay una palabra de 5, otra de 6 y otra de 7 letras. Son las mismas para todos y cambian a medianoche.</p>
+ <p>En Reto le mandas a un compañero una palabra secreta para que la adivine.</p>
  <label class="sw"><input type="checkbox" id="dificil"> Modo difícil: obliga a usar las letras ya descubiertas</label>
  <button class="b1" data-x>A jugar</button></dialog>
 <dialog id="dMarca" aria-labelledby="hM"><h2 id="hM">Marcador</h2><p id="mModo"></p><dl class="cif" id="cif"></dl><p>Aciertos por intento</p><div id="dist"></div><button class="b1" data-x>Cerrar</button></dialog>
+<dialog id="dReto" aria-labelledby="hR"><h2 id="hR">Reta a un compañero</h2>
+ <p>Escribe una palabra secreta de 5, 6 o 7 letras y mándale el enlace. La palabra no se ve en él.</p>
+ <form id="fReto"><label for="rP">Palabra secreta</label><input id="rP" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><label for="rN">Tu nombre (opcional)</label><input id="rN" maxlength="14" autocomplete="off" enterkeyhint="done"><p id="rE" role="alert"></p><button class="b1">Crear enlace</button></form>
+ <div id="rOk" hidden><p id="rT"></p><input id="rL" readonly aria-label="Enlace del reto"><a class="b1" id="rW" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="b2 t" id="rC">Copiar enlace</button><button class="b2 t" id="rO">Crear otro</button></div>
+ <button class="b2 t" data-x>Cerrar</button></dialog>
 
 <script src="palabras.js"></script>
 <script>
@@ -149,7 +161,8 @@ dialog .b1{width:100%;margin-top:12px}
 const $=i=>document.getElementById(i),KEY='competencia-wordle-v1';
 const norm=w=>w.replace(/[áàä]/g,'a').replace(/[éè]/g,'e').replace(/[íï]/g,'i').replace(/[óò]/g,'o').replace(/[úü]/g,'u');
 const PALABRAS=window.PALABRAS={5:{dia:DIA,mas:MAS,carta:CARTA,dic:DIC}};
-const NOM={dia:'Palabra del día',libre:'Sin límite',carta:'De la carta'};
+const NOM={dia:'Palabra del día',libre:'Sin límite',carta:'De la carta',reto:'Reto'};
+const RAIZ=location.href.split(/[?#]/)[0];
 const ORD=['1.ª','2.ª','3.ª','4.ª','5.ª','6.ª','7.ª'];
 const quieto=matchMedia('(prefers-reduced-motion:reduce)');
 let S={m:'dia',n:5,dificil:false,g:{},st:{},vistas:{}},cur='',lock=false,aviso=null,tAviso=0;
@@ -175,19 +188,21 @@ const guarda=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const carga=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
 const hoy=()=>{const d=new Date;return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,24))/864e5)};
 /* cada modo guarda su partida por longitud; las de 5 usan el nombre del modo a secas */
-const id=()=>S.m+(S.n===5?'':S.n),P=()=>PALABRAS[S.n],pos=()=>[...Array(S.n).keys()];
+const N=()=>S.m==='reto'?norm(S.g.reto.s).length:S.n;
+const id=()=>S.m==='reto'?'reto':S.m+(S.n===5?'':S.n),P=()=>PALABRAS[N()],pos=()=>[...Array(N()).keys()];
 const abre=n=>PALABRAS[n]?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src=`palabras${n}.js`;e.onload=()=>PALABRAS[n]?ok():no();e.onerror=()=>{e.remove();no()};document.head.append(e)});
-const vale=w=>{const p=P();p.set??=new Set(p.dic.match(new RegExp(`.{${S.n}}`,'gu')));return p.set.has(w)};
+const vale=w=>{const p=P();p.set??=new Set(p.dic.match(new RegExp(`.{${N()}}`,'gu')));return p.set.has(w)||w===norm(G().s)};
 const azar=()=>{const L=S.m==='carta'?P().carta:[...P().dia,...P().mas],v=S.vistas[id()]||(S.vistas[id()]=[]);let w;do w=L[Math.random()*L.length|0];while(v.includes(w));v.push(w);if(v.length>L.length*.7)v.splice(0,v.length>>1);return w};
 const nueva=()=>{const n=hoy(),D=P().dia,d=S.m==='dia';S.g[id()]={k:d?n:0,s:d?D[((n%D.length)+D.length)%D.length]:azar(),r:[],h:-1,fin:0};cur='';guarda()};
-const G=()=>{const g=S.g[id()];if(!g||(S.m==='dia'&&g.k!==hoy()))nueva();return S.g[id()]};
+const G=()=>{if(S.m==='reto')return S.g.reto;const g=S.g[id()];if(!g||(S.m==='dia'&&g.k!==hoy()))nueva();return S.g[id()]};
 const stat=()=>S.st[id()]||(S.st[id()]={j:0,v:0,r:0,mejor:0,ult:null,d:[0,0,0,0,0,0]});
 const puntua=(w,s)=>{const o=Array(s.length).fill('no'),q=[...s];[...w].forEach((c,i)=>{if(c===s[i]){o[i]='ok';q[i]=0}});[...w].forEach((c,i)=>{if(o[i]!=='ok'){const k=q.indexOf(c);if(k>=0){o[i]='near';q[k]=0}}});return o};
 
 /* ---------- pintar ---------- */
 const di=(t,mal)=>{aviso={t,mal};clearTimeout(tAviso);tAviso=setTimeout(()=>{aviso=null;info()},2600);info();$('voz').textContent=t};
+const titulo=()=>{const g=G();return S.m==='dia'?`Palabra n.º ${g.k+1}`:S.m==='reto'&&g.de?`Reto de ${g.de}`:NOM[S.m]};
 const info=()=>{const g=G(),q=6-g.r.length;$('msg').className=aviso?.mal?'mal':'';
- $('msg').textContent=aviso?aviso.t:g.fin?(S.m==='dia'?`Palabra n.º ${g.k+1}`:NOM[S.m]):`${S.m==='dia'?`N.º ${g.k+1}: `:''}${q===1?'queda 1 porción':`${S.m==='dia'?'q':'Q'}uedan ${q} porciones`}`;
+ $('msg').textContent=aviso?aviso.t:g.fin?titulo():((t,c)=>t?`${t}: ${c}`:c[0].toUpperCase()+c.slice(1))(S.m==='dia'?`N.º ${g.k+1}`:S.m==='reto'?titulo():'',q===1?'queda 1 porción':`quedan ${q} porciones`);
  $('bPista').disabled=g.h>=0||!!g.fin};
 const TILE={ok:'en su sitio',near:'en otro sitio',no:'no está'};
 const tablero=()=>{const g=G(),s=norm(g.s);$('tab').innerHTML=[0,1,2,3,4,5].map(f=>{const w=g.r[f],p=w&&puntua(w,s),act=f===g.r.length&&!g.fin;
@@ -200,14 +215,14 @@ const espera=()=>{const d=new Date,x=new Date(d.getFullYear(),d.getMonth(),d.get
 const final=()=>{const g=G();$('tec').hidden=!!g.fin;$('fin').hidden=!g.fin;$('copia').hidden=true;if(!g.fin)return;
  const n=7-g.r.length;$('fT').textContent=g.fin===1?['¡Por los pelos!','¡Bien salvada!','¡Buena hornada!','¡Qué mano tienes!','¡Maestro pizzero!','¡A la primera!'][n-1]:'Te has quedado sin pizza';
  const p=$('fP'),b=document.createElement('b');b.textContent=g.s;p.replaceChildren(g.fin===1?'Has acertado ':'La palabra era ',b,g.fin===1?` y ${n===1?'te sobra 1 porción':`te sobran ${n} porciones`}.`:'.',S.m==='dia'?` Nueva palabra en ${espera()}.`:'');
- $('bOtra').textContent=S.m==='dia'?'Jugar sin límite':'Otra palabra';$('bCopia').textContent='Copiar resultado'};
-const pinta=()=>{$('tab').parentNode.style.setProperty('--n',S.n);document.querySelectorAll('#largo button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===S.n));document.querySelectorAll('#modos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));$('dificil').checked=S.dificil;info();tablero();teclado();porciones();final()};
+ $('bOtra').textContent=S.m==='dia'?'Jugar sin límite':S.m==='reto'?'Devolver el reto':'Otra palabra';$('bCopia').textContent='Copiar resultado'};
+const pinta=()=>{$('tab').parentNode.style.setProperty('--n',N());$('largo').hidden=S.m==='reto';document.querySelectorAll('#largo button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===S.n));document.querySelectorAll('#modos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));$('dificil').checked=S.dificil;info();tablero();teclado();porciones();final()};
 
 /* ---------- jugar ---------- */
 const mal=t=>{di(t,true);const f=$('tab').children[G().r.length];f.classList.remove('mal');void f.offsetWidth;f.classList.add('mal')};
 const falta=(w,g)=>{const s=norm(g.s);for(const r of g.r){const p=puntua(r,s);for(const i of pos())if(p[i]==='ok'&&w[i]!==r[i])return`La ${ORD[i]} letra tiene que ser ${r[i].toUpperCase()}`;for(const i of pos())if(p[i]==='near'&&!w.includes(r[i]))return`Falta usar la ${r[i].toUpperCase()}`}};
 const pausa=t=>new Promise(r=>setTimeout(r,t));
-const enviar=async()=>{const g=G();if(cur.length<S.n)return mal('Faltan letras');if(!vale(cur))return mal('No está en el diccionario');if(g.r.includes(cur))return mal('Esa ya la has probado');
+const enviar=async()=>{const g=G();if(cur.length<N())return mal('Faltan letras');if(!vale(cur))return mal('No está en el diccionario');if(g.r.includes(cur))return mal('Esa ya la has probado');
  const x=S.dificil&&falta(cur,g);if(x)return mal(x);
  const w=cur,s=norm(g.s),p=puntua(w,s),fila=$('tab').children[g.r.length].children;
  lock=true;cur='';g.r.push(w);const gana=w===s;if(gana||g.r.length===6){g.fin=gana?1:2;const t=stat();t.j++;if(gana){t.v++;t.r=S.m==='dia'&&t.ult!==g.k-1?1:t.r+1;t.ult=g.k;t.mejor=Math.max(t.mejor,t.r);t.d[g.r.length-1]++}else t.r=0}
@@ -218,30 +233,50 @@ const enviar=async()=>{const g=G();if(cur.length<S.n)return mal('Faltan letras')
 const tecla=k=>{const g=G();if(lock||g.fin)return;
  if(k==='Enter')return enviar();
  if(k==='Backspace'){cur=cur.slice(0,-1);return tablero()}
- k=norm(k.toLowerCase());if(/^[a-zñ]$/.test(k)&&cur.length<S.n){cur+=k;tablero()}};
+ k=norm(k.toLowerCase());if(/^[a-zñ]$/.test(k)&&cur.length<N()){cur+=k;tablero()}};
 const modo=m=>{if(lock)return;S.m=m;cur='';aviso=null;G();guarda();pinta()};
-const largo=async n=>{if(lock||n===S.n)return;lock=true;clearTimeout(tAviso);aviso={t:`Cargando palabras de ${n} letras`};info();let ok=true;try{await abre(n)}catch{ok=false}lock=false;aviso=null;if(!ok)return di('No se han podido cargar. Prueba otra vez',true);S.n=n;modo(S.m)};
-const marcador=()=>{const t=stat(),M=Math.max(1,...t.d);$('mModo').textContent=`${NOM[S.m]}, ${S.n} letras`;
+const conPalabras=async n=>{if(PALABRAS[n])return true;if(lock)return false;lock=true;clearTimeout(tAviso);aviso={t:`Cargando palabras de ${n} letras`};info();let ok=true;try{await abre(n)}catch{ok=false}lock=false;aviso=null;if(ok)info();else di('No se han podido cargar. Prueba otra vez',true);return ok};
+const largo=async n=>{if(!lock&&n!==S.n&&await conPalabras(n)){S.n=n;modo(S.m)}};
+
+/* ---------- reto: la palabra y el nombre viajan revueltos en el enlace ---------- */
+const B32='abcdefghijklmnopqrstuvwxyz234567',RE_RETO=/^#reto-([a-z2-7]+)$/;
+const mezcla=(b,sal)=>b.map((x,i)=>x^((sal*31+i*73+89)&255)),suma=b=>b.reduce((a,x)=>(a*7+x+1)&255,5);
+const codifica=(w,de)=>{const b=[...new TextEncoder().encode(w+'|'+de)],sal=Math.random()*256|0;let v=0,n=0,o='';for(const x of[sal,...mezcla([suma(b),...b],sal)]){v=v<<8|x;n+=8;while(n>=5){n-=5;o+=B32[v>>n&31]}v&=(1<<n)-1}return n?o+B32[v<<5-n&31]:o};
+const descifra=c=>{try{let v=0,n=0;const o=[];for(const x of c){v=v<<5|B32.indexOf(x);n+=5;if(n>=8){n-=8;o.push(v>>n&255);v&=(1<<n)-1}}const[h,...b]=mezcla(o.slice(1),o[0]);if(suma(b)!==h)return null;const[w,de='']=new TextDecoder().decode(new Uint8Array(b)).split('|');return/^[a-zñ]{5,7}$/.test(norm(w))?{w,de:de.slice(0,14)}:null}catch{return null}};
+const irReto=async()=>{if(!lock&&await conPalabras(norm(S.g.reto.s).length))modo('reto')};
+const recibe=c=>{try{history.replaceState(null,'',location.pathname+location.search)}catch{}const r=descifra(c);if(!r)return di('Ese enlace de reto no vale',true);if(S.g.reto?.k!==c)S.g.reto={k:c,s:r.w,de:r.de,r:[],h:-1,fin:0};irReto()};
+const creaReto=()=>{$('fReto').hidden=false;$('rOk').hidden=true;$('rE').textContent='';$('rP').value='';$('rN').value=S.yo||'';if(!$('dReto').open)$('dReto').showModal();$('rP').focus()};
+const marcador=()=>{const t=stat(),M=Math.max(1,...t.d);$('mModo').textContent=S.m==='reto'?'Retos recibidos':`${NOM[S.m]}, ${N()} letras`;
  $('cif').innerHTML=[['Partidas',t.j],['Aciertos',t.j?Math.round(100*t.v/t.j)+'%':'0%'],['Racha',t.r],['Mejor racha',t.mejor]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  $('dist').innerHTML=t.d.map((n,i)=>`<div class="bar"><span>${i+1}</span><span><i class="${n&&n===M?'max':''}" style="width:${n/M*100}%">${n}</i></span></div>`).join('');$('dMarca').showModal()};
-const texto=()=>{const g=G(),s=norm(g.s),E={ok:'🟩',near:'🟨',no:'⬛'};return`El Wordle de La Competencia\n${S.m==='dia'?`Palabra n.º ${g.k+1}`:NOM[S.m]}, ${S.n} letras: ${g.fin===1?g.r.length:'X'}/6${g.h>=0?' con pista':''}\n\n${g.r.map(w=>puntua(w,s).map(x=>E[x]).join('')).join('\n')}`};
+const texto=()=>{const g=G(),s=norm(g.s),E={ok:'🟩',near:'🟨',no:'⬛'};return`El Wordle de La Competencia\n${titulo()}, ${N()} letras: ${g.fin===1?g.r.length:'X'}/6${g.h>=0?' con pista':''}\n\n${g.r.map(w=>puntua(w,s).map(x=>E[x]).join('')).join('\n')}`};
 
 const suelta=(id,f)=>$(id).addEventListener('click',e=>{if(e.detail)e.currentTarget.blur();f(e)});
 $('tec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(e.detail)b.blur();tecla(b.dataset.k)});
-$('modos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(e.detail)b.blur();modo(b.dataset.m)});
+$('modos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(e.detail)b.blur();const m=b.dataset.m;if(m!=='reto')return modo(m);if(lock)return;if(S.g.reto&&S.m!=='reto')irReto();else creaReto()});
 $('largo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(e.detail)b.blur();largo(+b.dataset.n)});
 suelta('bAyuda',()=>$('dAyuda').showModal());suelta('bMarca',marcador);
 suelta('bPista',()=>{const g=G();if(lock||g.fin||g.h>=0)return;const s=norm(g.s),sab=new Set;for(const w of g.r)puntua(w,s).forEach((x,i)=>x==='ok'&&sab.add(i));const L=pos().filter(i=>!sab.has(i));g.h=L[Math.random()*L.length|0];guarda();tablero();di(`La ${ORD[g.h]} letra es ${s[g.h].toUpperCase()}`)});
-suelta('bOtra',()=>{if(S.m==='dia')return modo('libre');nueva();pinta()});
+suelta('bOtra',()=>{if(S.m==='dia')return modo('libre');if(S.m==='reto')return creaReto();nueva();pinta()});
 suelta('bCopia',async()=>{const t=texto();try{await navigator.clipboard.writeText(t);$('bCopia').textContent='Copiado'}catch{const c=$('copia');c.value=t;c.hidden=false;c.focus();c.select()}});
+$('fReto').addEventListener('submit',e=>{e.preventDefault();const w=$('rP').value.trim().toLowerCase().normalize('NFC'),de=$('rN').value.replace(/[|<>\n]/g,'').trim(),n=norm(w);
+ if(!/^[a-zñ]{5,7}$/.test(n)){$('rE').textContent=/^[a-zñ]+$/.test(n)?`Tiene ${n.length} ${n.length===1?'letra':'letras'}, y hacen falta 5, 6 o 7.`:'Escribe una sola palabra, solo con letras.';return $('rP').focus()}
+ S.yo=de;guarda();const l=RAIZ+'#reto-'+codifica(w,de);$('rL').value=l;$('rT').textContent=`Listo. Tu palabra secreta tiene ${n.length} letras.`;$('rC').textContent='Copiar enlace';
+ $('rW').href='https://wa.me/?text='+encodeURIComponent(`Te reto en el Wordle de La Competencia. A ver si adivinas mi palabra de ${n.length} letras: ${l}`);$('fReto').hidden=true;$('rOk').hidden=false});
+$('rC').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('rL').value);$('rC').textContent='Copiado'}catch{$('rL').focus();$('rL').select()}});
+$('rO').addEventListener('click',creaReto);
+$('rP').addEventListener('input',()=>{$('rE').textContent=''});
+addEventListener('hashchange',()=>{const h=RE_RETO.exec(location.hash);if(h&&!lock){$('dReto').close();recibe(h[1])}});
 $('dificil').addEventListener('change',e=>{S.dificil=e.target.checked;guarda()});
-document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()}));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{const q=d.getBoundingClientRect();if(e.target.closest('[data-x]')||e.target===d&&(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom))d.close()}));
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest?.('textarea'))return;
  if(e.key==='Enter'){if(e.target.closest?.('button'))return;e.preventDefault();tecla('Enter')}else if(e.key==='Backspace'||e.key.length===1)tecla(e.key)});
 const alDia=()=>{if(lock||S.m!=='dia')return;const g=S.g[id()];if(!g||g.k!==hoy()){cur='';pinta()}else if(g.fin&&$('copia').hidden){const t=$('bCopia').textContent;final();$('bCopia').textContent=t}};
 setInterval(alDia,20000);document.addEventListener('visibilitychange',()=>document.hidden||alDia());
 
-const arranca=d=>{const x=d?.S||carga();if(x&&x.g)S={...S,...x};if(!NOM[S.m])S.m='dia';const n=[6,7].includes(S.n)?S.n:5,c=d?.cur||'';S.n=5;pizza();if(n===5){G();cur=c;pinta()}else{pinta();largo(n).then(()=>{if(S.n===n){cur=c;tablero()}})}};
+const arranca=d=>{const x=d?.S||carga();if(x&&x.g)S={...S,...x};if(!NOM[S.m]||(S.m==='reto'&&!S.g.reto))S.m='dia';if(![5,6,7].includes(S.n))S.n=5;pizza();
+ const m=S.m,n=S.n,c=d?.cur||'',h=RE_RETO.exec(location.hash),l=N(),sigue=()=>{S.m=m;S.n=n;G();cur=c;pinta();if(h)recibe(h[1])};
+ if(PALABRAS[l])sigue();else{S.m='dia';S.n=5;pinta();conPalabras(l).then(ok=>{if(ok)sigue();else if(h)recibe(h[1])})}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,cur}));
 if(hot?.ready)hot.ready(arranca);else arranca(hot?.data??{});
 }
