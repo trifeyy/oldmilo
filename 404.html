@@ -1,104 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Página no encontrada - oldmilo</title>
-  <meta name="description" content="Esta página no existe.">
-  <meta name="theme-color" content="#08090c">
-  <meta name="robots" content="noindex">
-
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="oldmilo">
-  <meta property="og:locale" content="es_ES">
-  <meta property="og:title" content="Página no encontrada - oldmilo">
-  <meta property="og:description" content="Esta página no existe.">
-  <meta property="og:url" content="https://oldmilo.xyz/404.html">
-  <meta property="og:image" content="https://oldmilo.xyz/og.png?v=4">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="oldmilo">
-  <meta name="twitter:card" content="summary_large_image">
-
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="oldmilo">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-  <script>
-    document.documentElement.classList.add('js');
-    try { if (sessionStorage.getItem('om-wipe')) document.documentElement.classList.add('wipe-pending'); } catch (e) { }
-    if (location.pathname.startsWith('/en/')) { document.documentElement.lang = 'en'; document.title = 'Page not found - oldmilo'; }
-    try {
-      if (localStorage.getItem('om-visited') || sessionStorage.getItem('om-visited') || matchMedia('(prefers-reduced-motion: reduce)').matches)
-        document.documentElement.classList.add('no-loader');
-    } catch (e) { document.documentElement.classList.add('no-loader'); }
-    try {
-      const c = localStorage.getItem('om-accent');
-      if (c && /^\d{1,3}, \d{1,3}, \d{1,3}$/.test(c)) {
-        document.documentElement.style.setProperty('--accent', `rgb(${c})`);
-        document.documentElement.style.setProperty('--accent-rgb', c);
-      }
-    } catch (e) { }
-  </script>
-
-  <script data-goatcounter="https://oldmilo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
-  </noscript>
-  <link rel="stylesheet" href="/style.css?v=49">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>No disponible</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;font:18px/1.5 system-ui,sans-serif;text-align:center}
+</style>
 </head>
-<body class="is-404">
-
-  <div class="bg" aria-hidden="true">
-    <div class="bg-grid"></div>
-    <div class="blob blob-a"></div>
-    <div class="blob blob-b"></div>
-    <div class="blob blob-c"></div>
-  </div>
-
-  <main class="stage">
-    <div class="card-border-wrap wrap-md">
-      <div class="card" id="tiltCard">
-
-        <div class="error-code animate-item" aria-hidden="true">
-          <span data-text="4">4</span><span class="error-block"></span><span data-text="4">4</span>
-        </div>
-
-        <div class="animate-item">
-          <h1 class="greeting" data-en="You fell out of the world">Has caído del mundo</h1>
-          <p class="error-text" data-en="This page doesn't exist or I moved it. Hit respawn to head back home.">Esta página no existe o la he movido. Pulsa reaparecer para volver al inicio.</p>
-          <p class="error-path" id="errorPath"></p>
-        </div>
-
-        <div class="actions animate-item">
-          <a class="action-btn primary" href="/" data-en-href="/en/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg> <span data-en="Respawn">Reaparecer</span></a>
-          <div class="actions-grid">
-            <a class="action-btn" href="/milopack/" data-en-href="/en/milopack/">miloPack</a>
-            <a class="action-btn" href="/setup/" data-en-href="/en/setup/" data-en="My setup">Mi setup</a>
-          </div>
-        </div>
-
-        <a class="credit animate-item" href="/" data-en-href="/en/">oldmilo.xyz</a>
-      </div>
-    </div>
-  </main>
-
-  <script>
-    document.getElementById('errorPath').textContent = location.pathname;
-  </script>
-
-  <script>(()=>{const r=document.documentElement,b=document.body;if(b.dataset.boot)return;b.dataset.boot='1';document.querySelectorAll('.animate-item').forEach((e,i)=>e.style.setProperty('--i',i));if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('.card h1, .pack-container h1').forEach((h)=>{if(h.children.length)return;const w=h.textContent;h.setAttribute('aria-label',w);h.classList.add('split');let k=0;h.innerHTML=w.split(' ').map((x)=>'<span class="w" aria-hidden="true">'+x.split('').map((c)=>'<span class="ch" style="--c:'+(k++)+'">'+c+'</span>').join('')+'</span>').join(' ');});setTimeout(()=>requestAnimationFrame(()=>b.classList.add('loaded')),r.classList.contains('wipe-pending')?30:0);})();</script>
-  <script src="/script.js?v=48"></script>
+<body>
+<p>Esta página no está disponible.</p>
+<script>
+// quita la copia que la web guardaba para verse sin conexion
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.update())).catch(()=>{});
+</script>
 </body>
 </html>
