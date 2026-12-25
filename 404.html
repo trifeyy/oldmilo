@@ -1,20 +1,45 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow, noarchive">
-<title>No disponible</title>
-<style>
-:root{color-scheme:light dark}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;font:18px/1.5 system-ui,sans-serif;text-align:center}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Página no encontrada - oldmilo</title>
+  <meta name="description" content="Esta página no existe.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#08090c">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { display: grid; place-items: center; padding: 20px; box-sizing: border-box; background: radial-gradient(75% 70% at 50% 40%, #6d2413, transparent 72%), linear-gradient(180deg, #180b12, #08090c 94%); color: #fff; font-family: Inter, sans-serif; text-align: center; }
+    main { width: min(100%, 460px); }
+    .n { display: flex; justify-content: center; align-items: center; gap: 16px; font: 700 clamp(110px, 32vw, 190px)/0.9 'Clash Display', Inter, sans-serif; letter-spacing: -0.05em; }
+    .n i { width: 0.62em; height: 0.62em; border-radius: 0.05em; background: linear-gradient(#ff6a45 0 24%, #ff4a24 24%); box-shadow: inset -0.08em -0.08em 0 rgba(0, 0, 0, 0.18); animation: cae 1.8s cubic-bezier(0.5, 0, 0.5, 1) infinite alternate; }
+    @keyframes cae { from { transform: translateY(-0.07em) rotate(-5deg); } to { transform: translateY(0.07em) rotate(5deg); } }
+    h1 { margin: 26px 0 8px; font: 700 34px/1.1 'Clash Display', Inter, sans-serif; letter-spacing: -0.03em; }
+    p { margin: 0 0 20px; font-size: 16px; line-height: 1.5; color: #d9dce3; }
+    code { display: block; margin: 0 0 20px; font-size: 13px; color: #cdd1d9; overflow-wrap: anywhere; }
+    .b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    a { display: grid; place-items: center; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.13); color: #fff; font-size: 14.5px; font-weight: 600; text-decoration: none; transition: background 0.22s ease, translate 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+    a:hover { background: rgba(255, 255, 255, 0.22); translate: 0 -2px; }
+    .r { grid-column: 1 / -1; background: #fff; color: #0b0c10; } .r:hover { background: #fff; }
+    @media (prefers-reduced-motion: reduce) { .n i { animation: none; } a:hover { translate: none; } }
+  </style>
 </head>
 <body>
-<p>Esta página no está disponible.</p>
-<script>
-// quita la copia que la web guardaba para verse sin conexion
-if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.update())).catch(()=>{});
-</script>
+  <main>
+    <div class="n" aria-hidden="true">4<i></i>4</div>
+    <h1 data-en="You fell out of the world">Has caído del mundo</h1>
+    <p data-en="This page doesn't exist or I moved it. Hit respawn to head back home.">Esta página no existe o la he movido. Pulsa reaparecer para volver al inicio.</p>
+    <code id="ruta"></code>
+    <div class="b"><a class="r" href="/" data-en="Respawn">Reaparecer</a><a href="/milopack/">miloPack</a><a href="/setup/" data-en="My setup">Mi setup</a></div>
+  </main>
+  <script>
+    document.getElementById('ruta').textContent = location.pathname;
+    let en = location.pathname.startsWith('/en/');
+    try { en = en || localStorage.getItem('om-lang') === 'en'; } catch (e) { }
+    if (en) { document.documentElement.lang = 'en'; document.title = 'Page not found - oldmilo'; document.querySelectorAll('[data-en]').forEach((e) => { e.textContent = e.dataset.en; }); }
+  </script>
 </body>
 </html>

@@ -1,20 +1,398 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow, noarchive">
-<title>No disponible</title>
-<style>
-:root{color-scheme:light dark}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;font:18px/1.5 system-ui,sans-serif;text-align:center}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>oldmilo · Gaming, tech y contenido</title>
+  <meta name="description" content="Gaming, tech y contenido. Mi portfolio de servidores de Minecraft, mi setup, miloPack y todas mis redes.">
+  <meta name="theme-color" content="#ff4a24">
+  <script>document.querySelector('[name="theme-color"]').content = '#08090c';</script>
+  <link rel="canonical" href="https://oldmilo.xyz/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="oldmilo">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="oldmilo">
+  <meta property="og:description" content="Gaming, tech y contenido. Mi portfolio de servidores de Minecraft, mi setup, miloPack y todas mis redes.">
+  <meta property="og:url" content="https://oldmilo.xyz/">
+  <meta property="og:image" content="https://oldmilo.xyz/og.jpg?v=5">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="oldmilo - Gaming, tech y contenido">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="oldmilo">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <script>
+    document.documentElement.classList.add('js');
+    try { if (sessionStorage.getItem('om-wipe')) document.documentElement.classList.add('wipe-pending'); } catch (e) { }
+    try {
+      if (localStorage.getItem('om-visited') || sessionStorage.getItem('om-visited') || matchMedia('(prefers-reduced-motion: reduce)').matches)
+        document.documentElement.classList.add('no-loader');
+    } catch (e) { document.documentElement.classList.add('no-loader'); }
+    try {
+      const c = localStorage.getItem('om-accent');
+      if (c && /^\d{1,3}, \d{1,3}, \d{1,3}$/.test(c)) {
+        document.documentElement.style.setProperty('--accent', `rgb(${c})`);
+        document.documentElement.style.setProperty('--accent-rgb', c);
+      }
+    } catch (e) { }
+    try { if (localStorage.getItem('om-lang') === 'en') document.documentElement.lang = 'en'; } catch (e) { }
+  </script>
+
+  <script data-goatcounter="https://oldmilo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="dns-prefetch" href="https://api.lanyard.rest">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
+  </noscript>
+  <link rel="stylesheet" href="/css/web.css?v=977e6198">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://oldmilo.xyz/#web","url":"https://oldmilo.xyz/","name":"oldmilo","inLanguage":"es","publisher":{"@id":"https://oldmilo.xyz/#oldmilo"}},{"@type":"ProfilePage","url":"https://oldmilo.xyz/","name":"oldmilo","isPartOf":{"@id":"https://oldmilo.xyz/#web"},"mainEntity":{"@type":"Person","@id":"https://oldmilo.xyz/#oldmilo","name":"oldmilo","alternateName":"Camilo","url":"https://oldmilo.xyz/","image":"https://oldmilo.xyz/foto.jpg?v=2","description":"Gaming, tech y contenido.","sameAs":["https://www.youtube.com/@oldmiilo","https://twitch.tv/plaiices","https://www.instagram.com/camilo.magiic/","https://www.tiktok.com/@user81737491837","https://open.spotify.com/user/31m6ciqimxrfobgx45ibn7wowaky"]}}]}
+  </script>
 </head>
-<body>
-<p>Esta página no está disponible.</p>
-<script>
-// quita la copia que la web guardaba para verse sin conexion
-if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.update())).catch(()=>{});
-</script>
+<body class="w">
+  <div class="bg" aria-hidden="true"><div class="pf-cielo" id="cielo"></div></div>
+  <canvas class="pf-lienzo" id="lienzo" aria-hidden="true"></canvas>
+
+  <header class="pf-top">
+    <div class="pf-yo">
+      <a class="back-btn w-solo-port" href="#inicio" aria-label="Volver a la portada" data-en-l="Back to the home page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></a>
+      <a class="w-yo" href="#inicio"><img class="w-foto" src="/foto.webp?v=1" alt="" width="38" height="38"><b>oldmilo</b></a>
+    </div>
+    <div class="w-der">
+      <button class="icon-btn" type="button" id="adventBtn" data-tip="Calendario" data-open="adventOverlay" data-goatcounter-click="abrir-adviento" aria-label="Calendario de Adviento" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.8"/><path d="M2.5 9h19M12 9v11.5"/><path d="M12 9c-1.5-3.5-5.5-4.5-6-2.2C5.6 8.6 9 9 12 9zm0 0c1.5-3.5 5.5-4.5 6-2.2.4 1.8-3 2.2-6 2.2z"/></svg><span class="gift-dot" id="adventDot" hidden></span>
+        </button>
+      <div class="accent-pick">
+        <button class="accent-btn settings-btn" type="button" id="accentBtn" aria-label="Ajustes: color e idioma" data-en-l="Settings: colour and language" aria-expanded="false" aria-controls="accentMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+        <div class="accent-menu settings-menu" id="accentMenu" role="group" hidden>
+          <span class="set-label">Color</span><div class="set-colors" id="accentColors"></div>
+          <span class="set-label" data-en="Language">Idioma</span><div class="set-lang"><button type="button" data-idioma="es">ES</button><button type="button" data-idioma="en">EN</button></div>
+        </div>
+      </div>
+      <button class="icon-btn" type="button" data-cmdk data-tip="Menú" data-goatcounter-click="abrir-menu" aria-label="Menú: compartir, QR y atajos">
+          <svg class="ico-dots" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg>
+        </button>
+      <a class="action-btn primary w-solo-web" href="#portfolio">Portfolio</a>
+      <a class="action-btn primary w-solo-port" href="#p-contacto" data-en="Contact">Contacto</a>
+    </div>
+  </header>
+  <nav class="pf-nav pf-g" id="puntos" aria-label="Secciones" data-en-l="Sections"></nav>
+
+  <main>
+  <div class="vista" id="vWeb">
+    <section class="pf-s" id="inicio" data-n="Inicio|Home">
+      <div class="pf-col w-hero" id="tiltCard" data-tilt="0">
+        <div class="avatar-wrap pf-x"><span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span><img class="avatar" src="/foto.webp?v=1" fetchpriority="high" alt="Foto de perfil de oldmilo" width="84" height="84"></div>
+        <div class="username-container"><h1 class="username w-nombre">oldmilo</h1></div>
+        <div class="w-fila pf-x" style="--i:1"><a class="local-time" id="localTime" href="#ahora" title="Qué estoy haciendo ahora">
+          <span class="lt-dot" id="ltDot" data-mood="day"></span>
+          <span class="mc-clock" aria-hidden="true"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><defs><clipPath id="mcClip"><circle cx="8" cy="8" r="6.2"/></clipPath></defs><g clip-path="url(#mcClip)"><g class="mc-dial" id="mcDial"><rect x="0" y="0" width="16" height="8" fill="#5aa7ff"/><rect x="0" y="8" width="16" height="8" fill="#17204a"/><rect x="6.5" y="2.5" width="3" height="3" fill="#ffd84a"/><rect x="7" y="3" width="2" height="2" fill="#fff3b0"/><rect x="7" y="10.5" width="2.4" height="2.4" fill="#e8ebf5"/><rect x="7.8" y="10.5" width="1.6" height="1.4" fill="#17204a"/><rect x="4" y="11" width=".8" height=".8" fill="#fff"/><rect x="11.2" y="12.4" width=".8" height=".8" fill="#fff"/><rect x="0" y="7.6" width="16" height=".8" fill="#3d7a3a"/></g></g><circle cx="8" cy="8" r="6.6" fill="none" stroke="#c9a227" stroke-width="1.3"/><rect x="7.4" y="0.6" width="1.2" height="2.6" fill="#f2d16b"/></svg></span>
+          <span class="lt-clock" id="ltClock">--:--</span>
+          <span class="lt-sep" aria-hidden="true">·</span>
+          <span id="ltText">por aquí</span>
+          <svg class="lt-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </a><div class="socials-row"><a class="icon-btn" href="https://www.youtube.com/@oldmiilo" data-goatcounter-click="clic-youtube" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a><a class="icon-btn" data-link="tiktok" href="https://www.tiktok.com/@user81737491837" data-goatcounter-click="clic-tiktok" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.440-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.150-.23-3.02.37-.82.56-1.36 1.51-1.38 2.51-.01.52.12 1.04.38 1.5.56.97 1.69 1.54 2.79 1.45.98-.04 1.91-.58 2.43-1.42.42-.66.62-1.46.61-2.24V.02z"/></svg></a><a class="icon-btn" href="https://www.instagram.com/camilo.magiic/" data-goatcounter-click="clic-instagram" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.17.054 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.053 1.17-.249 1.805-.413 2.227-.217.562-.477.96-.896 1.382-.42.419-.819.679-1.382.896-.422.164-1.057.36-2.227.413-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.17-.053-1.805-.249-2.227-.413a3.72 3.72 0 0 1-1.381-.896 3.71 3.71 0 0 1-.896-1.382c-.165-.422-.36-1.057-.414-2.227-.057-1.266-.07-1.646-.07-4.85s.013-3.584.07-4.85c.054-1.17.249-1.805.414-2.227.217-.562.477-.96.896-1.381.42-.42.819-.679 1.381-.896.422-.166 1.057-.361 2.227-.415 1.266-.058 1.646-.07 4.85-.07M12 0C8.741 0 8.333.014 7.053.072 5.775.13 4.903.333 4.14.63a5.88 5.88 0 0 0-2.126 1.384A5.88 5.88 0 0 0 .63 4.14C.333 4.903.13 5.775.072 7.053.014 8.333 0 8.741 0 12s.014 3.668.072 4.948c.058 1.277.261 2.149.558 2.912a5.88 5.88 0 0 0 1.384 2.126A5.88 5.88 0 0 0 4.14 23.37c.763.297 1.635.5 2.913.558C8.333 23.986 8.741 24 12 24s3.668-.014 4.948-.072c1.277-.058 2.149-.261 2.912-.558a5.88 5.88 0 0 0 2.126-1.384 5.88 5.88 0 0 0 1.384-2.126c.297-.763.5-1.635.558-2.912.058-1.28.072-1.689.072-4.948s-.014-3.667-.072-4.947c-.058-1.278-.261-2.15-.558-2.913a5.88 5.88 0 0 0-1.384-2.126A5.88 5.88 0 0 0 19.86.63C19.097.333 18.225.13 16.948.072 15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg></a><a class="icon-btn" href="https://twitch.tv/plaiices" data-goatcounter-click="clic-twitch" target="_blank" rel="noopener" aria-label="Twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.14 0L.535 4.286v16.071h5.357V24h3.75l3.214-3.214h4.822L23.464 15V0H2.14zm19.286 13.929l-3.215 3.214h-5.357l-3.214 3.214v-3.214H4.821V2.143h16.607v11.786zM16.607 5.357h-2.143v5.357h2.143V5.357zm-5.357 0h-2.143v5.357h2.143V5.357z"/></svg></a></div></div>
+        <div class="w-accesos pf-x" style="--i:2"><a class="action-btn primary" href="#portfolio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Portfolio</span></a><a class="action-btn" href="#sobre-mi"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span data-en="About me">Sobre mí</span></a><a class="action-btn" href="#setup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span data-en="My setup">Mi setup</span></a><a class="action-btn" href="#fondos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span data-en="Wallpapers">Fondos</span></a><a class="action-btn" href="#milopack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 15.5v-6l3.5 3 3.5-3v6"/></svg><span>miloPack</span></a><a class="action-btn" href="#contacto"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span data-en="Contact">Contacto</span></a></div>
+        <div class="live pf-x" style="--i:3">
+          <!-- Spotify -->
+          <a class="spotify-pill live-row" data-goatcounter-click="clic-spotify-estado" id="spotifyPill" tabindex="-1" aria-hidden="true" href="https://open.spotify.com/user/31m6ciqimxrfobgx45ibn7wowaky" target="_blank" rel="noopener" aria-label="Mi perfil de Spotify">
+            <img class="spotify-cover" id="spotifyCover" src="/foto.webp?v=1" alt="" width="36" height="36" decoding="async">
+            <span class="spotify-text">
+              <span class="spotify-label" id="spotifyLabel">Spotify</span>
+              <span class="spotify-track" id="spotifyTrack" data-en="My Spotify profile">Mi perfil de Spotify</span>
+            </span>
+            <span class="spotify-eq" aria-hidden="true">
+              <span class="spotify-eq-bar"></span><span class="spotify-eq-bar"></span><span class="spotify-eq-bar"></span>
+            </span>
+            <span class="spotify-progress" aria-hidden="true"><span id="spotifyProgress"></span></span>
+          </a>
+
+          <!-- Discord -->
+          <a class="discord-widget live-row" data-goatcounter-click="clic-discord-estado" data-lanyard data-link="discord" target="_blank" rel="noopener">
+            <span class="discord-avatar-container">
+              <img class="discord-avatar" id="discordImg" src="/foto.webp?v=1" alt="" width="36" height="36">
+              <span class="status-dot" id="discordDot" data-status="offline"></span>
+            </span>
+            <span class="discord-info">
+              <span class="discord-user" id="discordUser">@plaices</span>
+              <span class="discord-status-text" id="discordStatus">Discord</span>
+            </span>
+            <span class="discord-time" id="discordTime" hidden></span>
+            <img class="discord-game" id="discordGame" alt="" width="30" height="30" hidden decoding="async">
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-s is-der" id="sobre-mi" data-n="Sobre mí|About me">
+      <div class="pf-col">
+        <h2 class="pf-h" data-en="Hey, I&#x27;m Camilo">Hola, soy Camilo</h2>
+        <p class="pf-p pf-x" style="--i:1" data-en="Born in Colombia, currently living in Spain. I&#x27;m all about gaming, tech, web development and creating digital content.">Nací en Colombia y actualmente vivo en España. Apasionado del mundo gaming, la tecnología, el desarrollo web y la creación de contenido digital.</p>
+        <ul class="w-datos">
+          <li class="pf-g pf-x w-dato" style="--i:2"><span class="pf-k" data-en="Age">Edad</span><b><span data-age>22</span> <span data-en="years old">años</span></b><span class="w-d" data-birthday="text" hidden></span></li>
+          <li class="pf-g pf-x w-dato" style="--i:3"><span class="pf-k" data-en="Where">Dónde</span><b data-en="Spain">España</b><span class="w-d" data-en="Born in Colombia">Nací en Colombia</span></li>
+          <li class="pf-g pf-x w-dato" style="--i:4"><span class="pf-k" data-en="My thing">Lo mío</span><b data-en="Gaming &amp; tech">Gaming y tech</b><span class="w-d" data-en="Mostly PvP">Sobre todo PvP</span></li>
+          <li class="pf-g pf-x w-dato" style="--i:5"><span class="pf-k" data-en="I create">Creo</span><b data-en="Content">Contenido</b><span class="w-d" data-en="YouTube, TikTok and Twitch">YouTube, TikTok y Twitch</span></li>
+        </ul>
+        <div class="pf-g pf-x w-nick" style="--i:6"><div><span class="pf-k" data-en="My character, Java Edition">Mi personaje, Java Edition</span><b id="mcNick">oldmilo</b><span class="w-d" data-en="Spin it with your mouse or finger">Gíralo con el ratón o el dedo</span></div><button type="button" class="w-min" data-copy="#mcNick" data-en="Copy nick">Copiar nick</button><a class="w-min" href="https://namemc.com/profile/oldmilo" target="_blank" rel="noopener">NameMC</a></div>
+      </div>
+    </section>
+
+    <section class="pf-s is-centro" id="ahora" data-n="Ahora|Now">
+      <div class="w-cab"><h2 class="pf-h" data-en="What I&#x27;m up to this month">Lo que hago este mes</h2></div>
+      <ul class="w-lados">
+        <li class="pf-g pf-x w-dato" style="--i:0"><span class="pf-k" data-en="Playing">Jugando</span><b data-en="Assetto Corsa, Minecraft and Fortnite">Assetto Corsa, Minecraft y Fortnite</b><span class="w-d" data-en="Mostly No Hesi with the new wheel. Plus Skate 4 and GTA V. Warzone is on hold until I update my PC&#x27;s BIOS.">Con el volante nuevo, sobre todo No Hesi. También Skate 4 y GTA V. Warzone en pausa hasta que actualice la BIOS del PC.</span></li>
+        <li class="pf-g pf-x w-dato" style="--i:1"><span class="pf-k" data-en="On repeat">En bucle</span><b data-en="FOKETÓ by OMAY">FOKETÓ, de OMAY</b><span class="w-d" data-en="The one I can&#x27;t stop playing lately. Close behind: Too Much For Me by Selker and some old-school reggaeton, like Mata by Tito &quot;El Bambino&quot; and El no se va a enterar by Arcángel.">La que más suena estos días. Detrás van Too Much For Me de Selker y reggaetón antiguo: Mata de Tito "El Bambino" y El no se va a enterar de Arcángel.</span></li>
+        <li class="pf-g pf-x w-dato" style="--i:2"><span class="pf-k" data-en="Goal">Objetivo</span><b data-en="Stay consistent">Ser constante</b><span class="w-d"><span data-en="In the gym since 4 March:">En el gym desde el 4 de marzo: ya son</span> <strong data-gym>271 días</strong>. <span data-en="No plans to stop. Grinding hard so everything else levels up too.">Sin intención de parar. Trabajando a tope para que todo lo demás también suba.</span></span></li>
+        <li class="pf-g pf-x w-dato" style="--i:3"><span class="pf-k" data-en="Working on">Trabajando en</span><b>Pixelario</b><span class="w-d" data-en="My site for uploading and downloading Minecraft texture packs.">Mi web para subir y descargar packs de texturas de Minecraft.</span><a href="https://pixelario.es" target="_blank" rel="noopener">pixelario.es</a></li>
+        <li class="pf-g pf-x w-dato" style="--i:4"><span class="pf-k" data-en="Latest treat">Último capricho</span><b>Logitech G29</b><span class="w-d" data-en="Wheel, pedals and shifter to play Assetto Corsa like the real thing.">Volante, pedales y palanca de cambios para jugar a Assetto Corsa como si fuera de verdad.</span><a href="#piezas" data-pieza="simracing" data-en="See it">Verlo</a></li>
+        <li class="pf-x w-fecha" style="--i:5" data-en="Updated December 2026">Actualizado en diciembre de 2026</li>
+      </ul>
+    </section>
+
+    <section class="pf-s is-der" id="setup" data-n="Mi setup|My setup">
+      <div class="pf-g w-fotos pf-x">
+        <button type="button" data-foto="/setup/media/escritorio-arriba.webp" aria-label="Ver foto del escritorio en grande" data-en-l="View desk photo full size"><img src="/setup/media/escritorio-arriba.webp" width="1600" height="900" alt="Mi escritorio con los monitores, uno en vertical, el teclado y el ratón" loading="lazy" decoding="async"></button>
+        <video data-src="/setup/media/escritorio.mp4" poster="/setup/media/escritorio-poster.webp" width="540" height="960" muted loop playsinline preload="none" aria-label="Vídeo de mi setup"></video>
+      </div>
+      <div class="pf-col is-corta">
+        <h2 class="pf-h is-l" data-en="My setup">Mi setup</h2>
+        <ul class="w-tres pf-g pf-x" style="--i:2"><li><b>RTX 4070 SUPER</b><span data-en="GPU">Gráfica</span></li><li><b>Ryzen 7 5700X</b><span data-en="CPU">Procesador</span></li><li><b>3× 240 Hz</b><span data-en="Monitors">Monitores</span></li></ul>
+        <div class="pf-x" style="--i:3"><a class="action-btn primary" href="#piezas" data-en="See every piece">Ver cada pieza</a></div>
+      </div>
+    </section>
+
+    <section class="pf-s" id="piezas" data-n="Las piezas|The gear">
+      <div class="pf-col">
+        <h2 class="pf-h" data-en="Piece by piece">Pieza a pieza</h2>
+        <div class="pf-g pf-x w-panel" style="--i:2">
+          <div class="pf-seg w-tabs" role="tablist" id="tabPiezas"><button type="button" role="tab" data-t="pc" aria-selected="true">PC</button><button type="button" role="tab" data-t="pantallas" aria-selected="false" data-en="Displays">Pantallas</button><button type="button" role="tab" data-t="perifericos" aria-selected="false" data-en="Peripherals">Periféricos</button><button type="button" role="tab" data-t="simracing" aria-selected="false" data-en="Sim racing">Simracing</button><button type="button" role="tab" data-t="audio" aria-selected="false">Audio</button><button type="button" role="tab" data-t="contenido" aria-selected="false" data-en="Content">Contenido</button><button type="button" role="tab" data-t="software" aria-selected="false">Software</button></div>
+          <ul class="w-lista" data-p="pc"><li><span class="pf-k" data-en="CPU">Procesador</span><b>AMD Ryzen 7 5700X</b><span class="w-d" data-en="8 cores · 16 threads · up to 4.6 GHz">8 núcleos · 16 hilos · hasta 4,6 GHz</span></li><li><span class="pf-k" data-en="Graphics card">Tarjeta gráfica</span><b>NVIDIA GeForce RTX 4070 SUPER</b><span class="w-d">12 GB GDDR6X · DLSS · ray tracing</span></li><li><span class="pf-k" data-en="Memory">Memoria RAM</span><b>32 GB DDR4</b><span class="w-d">3200 MHz</span></li><li><span class="pf-k" data-en="Motherboard">Placa base</span><b>Gigabyte B550M DS3H</b><span class="w-d" data-en="Micro-ATX · AM4 socket">Micro-ATX · socket AM4</span></li><li><span class="pf-k" data-en="Storage">Almacenamiento</span><b>Lexar NM710 1 TB</b><span class="w-d">SSD NVMe M.2 PCIe 4.0</span></li><li><span class="pf-k" data-en="OS">Sistema</span><b>Windows 11 Pro</b><span class="w-d" data-en="64-bit · DirectX 12">64 bits · DirectX 12</span></li></ul><ul class="w-lista" data-p="pantallas" hidden><li><span class="pf-k">Monitor</span><b>Samsung Odyssey C27RG50 <i>x3</i></b><span class="w-d" data-en="27&quot; curved, 1080p at 240 Hz. I&#x27;ve got three of them: one in landscape for gaming, one in portrait for Discord and chat, and the third one, which just arrived, for everything else.">27" curvo, 1080p y 240 Hz. Tengo tres iguales: uno en horizontal para jugar, otro en vertical para Discord y chat, y el tercero, que acaba de llegar, para todo lo demás.</span></li><li><span class="pf-k" data-en="Mount">Soporte</span><b>Invision MX200 <i>x3</i></b><span class="w-d" data-en="Monitor arms, one for each screen. They keep the desk clear and let me flip a monitor to portrait in seconds.">Brazos de monitor, uno para cada pantalla. Dejan la mesa libre y me dejan girar el monitor a vertical en segundos.</span></li><li><span class="pf-k" data-en="Lighting">Iluminación</span><b>Xiaomi Mi Monitor Light Bar</b><span class="w-d" data-en="A light bar that sits on top of the monitor and lights up the desk without any glare on the screen. Color temperature and brightness are adjustable with a remote.">Barra de luz encima del monitor que ilumina la mesa sin reflejos en la pantalla. Temperatura y brillo regulables con mando.</span></li></ul><ul class="w-lista" data-p="perifericos" hidden><li><span class="pf-k" data-en="Mouse">Ratón</span><b>Glorious Model O</b><span class="w-d" data-en="Ultralight honeycomb design. Super quick for shooters and PvP.">Ultraligero con diseño de panal. Muy rápido para shooters y PvP.</span></li><li><span class="pf-k" data-en="Mouse">Ratón</span><b>Bloody A70</b><span class="w-d" data-en="A4Tech gaming mouse with Light Strike optical switches and macros.">Ratón gaming de A4Tech con switches ópticos Light Strike y macros.</span></li><li><span class="pf-k" data-en="Mousepad">Alfombrilla</span><b>Corsair MM250</b><span class="w-d" data-en="Cloth pad with great control and a rubber base that stays put.">Alfombrilla de tela con buen control y base de goma que no se mueve.</span></li><li><span class="pf-k" data-en="Keyboard">Teclado</span><b>Attack Shark X68HE</b><span class="w-d" data-en="65% board with magnetic Hall Effect switches: adjustable actuation and rapid trigger.">65% con switches magnéticos Hall Effect: actuación ajustable y rapid trigger.</span></li><li><span class="pf-k" data-en="Keyboard">Teclado</span><b>Ajazz AK820 Pro</b><span class="w-d" data-en="75% gasket-mount board with a tiny screen, wireless and hot-swappable switches. Sounds amazing.">75% gasket mount con pantallita, inalámbrico y switches intercambiables. Suena genial.</span></li><li><span class="pf-k">Cable</span><b><span data-en="EpoMaker coiled cable">Cable en espiral EpoMaker</span></b><span class="w-d" data-en="Coiled USB-C aviator cable for the keyboard. Pure style.">Cable USB-C enrollado tipo aviador para el teclado. Puro estilo.</span></li></ul><ul class="w-lista" data-p="simracing" hidden><li><span class="pf-k" data-en="Wheel">Volante</span><b>Logitech G29</b><span class="w-d" data-en="Dual-motor force feedback wheel with 900° of rotation. I mostly use it in Assetto Corsa on the No Hesi servers.">Volante con force feedback de doble motor y 900° de giro. Lo uso sobre todo en Assetto Corsa, en los servidores de No Hesi.</span></li><li><span class="pf-k" data-en="Pedals">Pedales</span><b><span data-en="G29 pedals">Pedales del G29</span></b><span class="w-d" data-en="Throttle, brake and clutch. The brake gets stiffer at the end, like a real car.">Acelerador, freno y embrague. El freno es más duro al final, como en un coche de verdad.</span></li><li><span class="pf-k" data-en="Shifter">Palanca</span><b>Logitech Driving Force Shifter</b><span class="w-d" data-en="6-speed H-pattern shifter plus reverse, for cars with a manual gearbox.">Palanca en H de 6 marchas y marcha atrás, para los coches con cambio manual.</span></li></ul><ul class="w-lista" data-p="audio" hidden><li><span class="pf-k" data-en="Microphone">Micrófono</span><b>Fifine K688</b><span class="w-d" data-en="USB/XLR dynamic mic with a cardioid pattern. It picks up my voice and keeps keyboard noise out.">Micrófono dinámico USB/XLR con patrón cardioide. Capta la voz y deja fuera el ruido del teclado.</span></li><li><span class="pf-k" data-en="Mount">Soporte</span><b>Fifine BM88</b><span class="w-d" data-en="Low-profile all-metal arm in black. It sits below the monitors and has channels to tuck the cable away.">Brazo de perfil bajo en negro, todo de metal. Queda por debajo de las pantallas y tiene canales para esconder el cable.</span></li><li><span class="pf-k" data-en="Mixer">Mezclador</span><b>Fifine AmpliGame SC3</b><span class="w-d" data-en="Audio mixer with an XLR input, faders, a mute button and RGB lighting.">Mezclador de audio con entrada XLR, faders, botón de silencio y luces RGB.</span></li><li><span class="pf-k" data-en="Earphones">Auriculares</span><b>KZ Castor</b><span class="w-d" data-en="Dual dynamic driver IEMs with tuning switches. Perfect for hearing footsteps.">In-ear con doble driver dinámico e interruptores para ajustar el sonido. Ideales para oír pasos.</span></li><li><span class="pf-k" data-en="Earphones">Auriculares</span><b>AirPods Pro 3</b><span class="w-d" data-en="For everyday use, with noise cancelling.">Para el día a día, con cancelación de ruido.</span></li></ul><ul class="w-lista" data-p="contenido" hidden><li><span class="pf-k" data-en="Camera">Cámara</span><b><span data-en="Sony A6300 + wide-angle lens">Sony A6300 + gran angular</span></b><span class="w-d" data-en="APS-C mirrorless camera that shoots in 4K. With the wide-angle lens, the whole setup fits in frame.">Cámara sin espejo APS-C que graba en 4K. Con el gran angular entra todo el setup en plano.</span></li><li><span class="pf-k" data-en="Microphones">Micrófonos</span><b>Hollyland Lark M2</b><span class="w-d" data-en="Tiny wireless mics with noise cancelling, for clean voice recording on camera or phone.">Micros inalámbricos diminutos con cancelación de ruido, para grabar la voz limpia con la cámara o el móvil.</span></li><li><span class="pf-k" data-en="Phone">Móvil</span><b>iPhone 16 Pro Max · 1 TB</b><span class="w-d" data-en="Shoots 4K at 120 fps. I also use it as a webcam with Camo.">Graba en 4K a 120 fps. También lo uso como webcam con Camo.</span></li></ul><ul class="w-lista" data-p="software" hidden><li><span class="pf-k">Audio</span><b>SteelSeries Sonar</b><span class="w-d" data-en="Splits game, chat and music audio, and EQs my mic.">Separa el sonido del juego, el chat y la música, y ecualiza el micro.</span></li><li><span class="pf-k">Webcam</span><b>Camo</b><span class="w-d" data-en="Turns my iPhone into a webcam for the PC.">Para usar el iPhone como webcam en el PC.</span></li><li><span class="pf-k">Clips</span><b>Medal</b><span class="w-d" data-en="For saving and sharing my best plays.">Para guardar y compartir mis mejores jugadas.</span></li></ul>
+          <p class="w-pie" data-en="And more on the way 👀">Y lo que falta por llegar 👀</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-s" id="fondos" data-n="Fondos|Wallpapers">
+      <div class="w-cab is-fila"><h2 class="pf-h" data-en="Wallpapers">Fondos de pantalla</h2>
+        <p class="pf-p pf-x" style="--i:2" data-en="Free to use however you want: 4K for PC, 4K portrait for rotated monitors and high resolution for phones. If you post it on social media, tag @oldmilo 🙌">Gratis y para lo que quieras: en 4K para PC, en 4K vertical para monitores girados y en alta resolución para móvil. Si lo subes a redes, menciona a @oldmilo 🙌</p>
+        <div class="w-mueve pf-x" style="--i:3"><button type="button" class="icon-btn" data-m="-1" aria-label="Anterior" data-en-l="Previous"><svg class="w-svg" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="icon-btn" data-m="1" aria-label="Siguiente" data-en-l="Next"><svg class="w-svg" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      </div>
+      <ul class="w-fondos pf-x" id="tira" style="--i:2" tabindex="0"><li class="pf-g w-fondo" data-wall="glass"><button type="button" aria-label="Glass"><img src="/fondos/vistas/glass-pc.webp" alt="Glass, PC" width="640" height="360" loading="lazy" decoding="async"><img src="/fondos/vistas/glass-movil.webp" alt="Glass, móvil" width="120" height="260" loading="lazy" decoding="async"></button><h3>Glass</h3><p data-en="Minimal, with the miloPack logo glowing in the middle.">Minimalista, con el logo de miloPack brillando en el centro.</p><div class="w-bajas"><a class="w-baja" href="/fondos/fondo-glass-pc.png" download="oldmilo-glass-pc-4k.png"><span>PC</span><small data-en="4K · 2.6 MB">4K · 2,6 MB</small></a><a class="w-baja" href="/fondos/fondo-glass-vertical.png" download="oldmilo-glass-vertical-4k.png"><span data-en="Portrait">Vertical</span><small data-en="4K · 2.9 MB">4K · 2,9 MB</small></a><a class="w-baja" href="/fondos/fondo-glass-movil.png" download="oldmilo-glass-movil.png"><span data-en="Phone">Móvil</span><small data-en="1.5 MB">1,5 MB</small></a></div></li><li class="pf-g w-fondo" data-wall="ember"><button type="button" aria-label="Ember"><img src="/fondos/vistas/ember-pc.webp" alt="Ember, PC" width="640" height="360" loading="lazy" decoding="async"><img src="/fondos/vistas/ember-movil.webp" alt="Ember, móvil" width="120" height="260" loading="lazy" decoding="async"></button><h3>Ember</h3><p data-en="OLDMILO in outlined letters over a red glow.">OLDMILO en letras huecas y una luz roja de fondo.</p><div class="w-bajas"><a class="w-baja" href="/fondos/fondo-ember-pc.png" download="oldmilo-ember-pc-4k.png"><span>PC</span><small data-en="4K · 6.6 MB">4K · 6,6 MB</small></a><a class="w-baja" href="/fondos/fondo-ember-vertical.png" download="oldmilo-ember-vertical-4k.png"><span data-en="Portrait">Vertical</span><small data-en="4K · 6.7 MB">4K · 6,7 MB</small></a><a class="w-baja" href="/fondos/fondo-ember-movil.png" download="oldmilo-ember-movil.png"><span data-en="Phone">Móvil</span><small data-en="3.5 MB">3,5 MB</small></a></div></li><li class="pf-g w-fondo" data-wall="pixel"><button type="button" aria-label="Pixel"><img src="/fondos/vistas/pixel-pc.webp" alt="Pixel, PC" width="640" height="360" loading="lazy" decoding="async"><img src="/fondos/vistas/pixel-movil.webp" alt="Pixel, móvil" width="120" height="260" loading="lazy" decoding="async"></button><h3>Pixel</h3><p data-en="Minecraft-style cubes with a few red accents.">Cubos estilo Minecraft con algunos toques rojos.</p><div class="w-bajas"><a class="w-baja" href="/fondos/fondo-pixel-pc.png" download="oldmilo-pixel-pc-4k.png"><span>PC</span><small data-en="4K · 2.3 MB">4K · 2,3 MB</small></a><a class="w-baja" href="/fondos/fondo-pixel-vertical.png" download="oldmilo-pixel-vertical-4k.png"><span data-en="Portrait">Vertical</span><small data-en="4K · 2.4 MB">4K · 2,4 MB</small></a><a class="w-baja" href="/fondos/fondo-pixel-movil.png" download="oldmilo-pixel-movil.png"><span data-en="Phone">Móvil</span><small data-en="1.3 MB">1,3 MB</small></a></div></li><li class="pf-g w-fondo" data-wall="topo"><button type="button" aria-label="Topo"><img src="/fondos/vistas/topo-pc.webp" alt="Topo, PC" width="640" height="360" loading="lazy" decoding="async"><img src="/fondos/vistas/topo-movil.webp" alt="Topo, móvil" width="120" height="260" loading="lazy" decoding="async"></button><h3>Topo</h3><p data-en="Contour lines, just like the ones on my mousepad.">Curvas de nivel, como las de mi alfombrilla.</p><div class="w-bajas"><a class="w-baja" href="/fondos/fondo-topo-pc.png" download="oldmilo-topo-pc-4k.png"><span>PC</span><small data-en="4K · 4.8 MB">4K · 4,8 MB</small></a><a class="w-baja" href="/fondos/fondo-topo-vertical.png" download="oldmilo-topo-vertical-4k.png"><span data-en="Portrait">Vertical</span><small data-en="4K · 4.6 MB">4K · 4,6 MB</small></a><a class="w-baja" href="/fondos/fondo-topo-movil.png" download="oldmilo-topo-movil.png"><span data-en="Phone">Móvil</span><small data-en="2.7 MB">2,7 MB</small></a></div></li><li class="pf-g w-fondo" data-wall="system"><button type="button" aria-label="System"><img src="/fondos/vistas/system-pc.webp" alt="System, PC" width="640" height="360" loading="lazy" decoding="async"><img src="/fondos/vistas/system-movil.webp" alt="System, móvil" width="120" height="260" loading="lazy" decoding="async"></button><h3>System</h3><p data-en="Inspired by the site&#x27;s loading screen.">Inspirado en la pantalla de carga de la web.</p><div class="w-bajas"><a class="w-baja" href="/fondos/fondo-system-pc.png" download="oldmilo-system-pc-4k.png"><span>PC</span><small data-en="4K · 0.4 MB">4K · 0,4 MB</small></a><a class="w-baja" href="/fondos/fondo-system-vertical.png" download="oldmilo-system-vertical-4k.png"><span data-en="Portrait">Vertical</span><small data-en="4K · 0.4 MB">4K · 0,4 MB</small></a><a class="w-baja" href="/fondos/fondo-system-movil.png" download="oldmilo-system-movil.png"><span data-en="Phone">Móvil</span><small data-en="0.3 MB">0,3 MB</small></a></div></li><li class="pf-g w-fondo" data-wall="wave"><button type="button" aria-label="Wave"><img src="/fondos/vistas/wave-pc.webp" alt="Wave, PC" width="640" height="360" loading="lazy" decoding="async"><img src="/fondos/vistas/wave-movil.webp" alt="Wave, móvil" width="120" height="260" loading="lazy" decoding="async"></button><h3>Wave</h3><p data-en="An equalizer for anyone who always has music on.">Un ecualizador para los que viven con música puesta.</p><div class="w-bajas"><a class="w-baja" href="/fondos/fondo-wave-pc.png" download="oldmilo-wave-pc-4k.png"><span>PC</span><small data-en="4K · 1.4 MB">4K · 1,4 MB</small></a><a class="w-baja" href="/fondos/fondo-wave-vertical.png" download="oldmilo-wave-vertical-4k.png"><span data-en="Portrait">Vertical</span><small data-en="4K · 1.5 MB">4K · 1,5 MB</small></a><a class="w-baja" href="/fondos/fondo-wave-movil.png" download="oldmilo-wave-movil.png"><span data-en="Phone">Móvil</span><small data-en="0.8 MB">0,8 MB</small></a></div></li><li class="pf-g w-fondo" data-wall="horizon"><button type="button" aria-label="Horizon"><img src="/fondos/vistas/horizon-pc.webp" alt="Horizon, PC" width="640" height="360" loading="lazy" decoding="async"><img src="/fondos/vistas/horizon-movil.webp" alt="Horizon, móvil" width="120" height="260" loading="lazy" decoding="async"></button><h3>Horizon</h3><p data-en="A retro grid stretching toward a red horizon.">Rejilla retro hacia un horizonte rojo.</p><div class="w-bajas"><a class="w-baja" href="/fondos/fondo-horizon-pc.png" download="oldmilo-horizon-pc-4k.png"><span>PC</span><small data-en="4K · 1.5 MB">4K · 1,5 MB</small></a><a class="w-baja" href="/fondos/fondo-horizon-vertical.png" download="oldmilo-horizon-vertical-4k.png"><span data-en="Portrait">Vertical</span><small data-en="4K · 1.8 MB">4K · 1,8 MB</small></a><a class="w-baja" href="/fondos/fondo-horizon-movil.png" download="oldmilo-horizon-movil.png"><span data-en="Phone">Móvil</span><small data-en="0.9 MB">0,9 MB</small></a></div></li><li class="pf-g w-fondo" data-wall="aurora"><button type="button" aria-label="Aurora"><img src="/fondos/vistas/aurora-pc.webp" alt="Aurora, PC" width="640" height="360" loading="lazy" decoding="async"><img src="/fondos/vistas/aurora-movil.webp" alt="Aurora, móvil" width="120" height="260" loading="lazy" decoding="async"></button><h3>Aurora</h3><p data-en="Soft, blurred colors behind a glass card.">Colores difuminados con una tarjeta de cristal.</p><div class="w-bajas"><a class="w-baja" href="/fondos/fondo-aurora-pc.png" download="oldmilo-aurora-pc-4k.png"><span>PC</span><small data-en="4K · 8.4 MB">4K · 8,4 MB</small></a><a class="w-baja" href="/fondos/fondo-aurora-vertical.png" download="oldmilo-aurora-vertical-4k.png"><span data-en="Portrait">Vertical</span><small data-en="4K · 8.5 MB">4K · 8,5 MB</small></a><a class="w-baja" href="/fondos/fondo-aurora-movil.png" download="oldmilo-aurora-movil.png"><span data-en="Phone">Móvil</span><small data-en="3.9 MB">3,9 MB</small></a></div></li></ul>
+    </section>
+
+    <section class="pf-s" id="milopack" data-n="miloPack|miloPack">
+      <div class="pf-col is-corta">
+        <h2 class="pf-h is-l">miloPack</h2>
+        <div class="pf-g pf-x pf-ficha w-pal" style="--i:2">
+          <p class="pf-p" data-en="A PvP texture pack for Minecraft 1.8.9 (Java Edition), in six colours.">Pack de texturas PvP para Minecraft 1.8.9 (Java Edition), en seis colores.</p>
+          <div class="pf-items" role="group"><button type="button" data-n="0" aria-pressed="true" aria-label="Espada" data-en-l="Sword"><i style="--n:0"></i></button><button type="button" data-n="1" aria-pressed="false" aria-label="Manzana dorada" data-en-l="Golden apple"><i style="--n:1"></i></button><button type="button" data-n="2" aria-pressed="false" aria-label="Perla de ender" data-en-l="Ender pearl"><i style="--n:2"></i></button><button type="button" data-n="3" aria-pressed="false" aria-label="Casco" data-en-l="Helmet"><i style="--n:3"></i></button><button type="button" data-n="4" aria-pressed="false" aria-label="Pechera" data-en-l="Chestplate"><i style="--n:4"></i></button></div><div class="pack-colors" role="radiogroup"><button type="button" role="radio" aria-checked="true" data-pack="rojo" data-name="Rojo" data-name-en="Red" data-size="24,9 MB" data-rgb="235, 57, 32" style="--c:235, 57, 32" aria-label="Rojo" data-en-l="Red"></button><button type="button" role="radio" aria-checked="false" data-pack="morado" data-name="Morado" data-name-en="Purple" data-size="25,0 MB" data-rgb="124, 91, 255" style="--c:124, 91, 255" aria-label="Morado" data-en-l="Purple"></button><button type="button" role="radio" aria-checked="false" data-pack="azul" data-name="Azul" data-name-en="Blue" data-size="25,2 MB" data-rgb="45, 132, 254" style="--c:45, 132, 254" aria-label="Azul" data-en-l="Blue"></button><button type="button" role="radio" aria-checked="false" data-pack="verde" data-name="Verde" data-name-en="Green" data-size="25,1 MB" data-rgb="56, 255, 172" style="--c:56, 255, 172" aria-label="Verde" data-en-l="Green"></button><button type="button" role="radio" aria-checked="false" data-pack="rosa" data-name="Rosa" data-name-en="Pink" data-size="25,1 MB" data-rgb="254, 45, 135" style="--c:254, 45, 135" aria-label="Rosa" data-en-l="Pink"></button><button type="button" role="radio" aria-checked="false" data-pack="amarillo" data-name="Amarillo" data-name-en="Yellow" data-size="25,0 MB" data-rgb="255, 183, 35" style="--c:255, 183, 35" aria-label="Amarillo" data-en-l="Yellow"></button></div>
+          <a class="action-btn primary" id="baja" href="/milopack/descargas/miloPack-rojo-32x.zip" download="miloPack Rojo [32x].zip" data-goatcounter-click="descarga-milopack-rojo"><span>Descargar miloPack Rojo</span><small>24,9 MB</small></a>
+          <p class="w-pie" data-en="If the download gives you trouble, try turning off your ad blocker.">Si tienes problemas al descargar, prueba a desactivar tu bloqueador de anuncios.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-s is-der" id="pack-info" data-n="Sobre el pack|About the pack">
+      <div class="pf-col">
+        <h2 class="pf-h" data-en="All about the pack">Todo sobre el pack</h2>
+        <div class="pf-g pf-x w-panel" style="--i:2">
+          <div class="pf-seg w-tabs" role="tablist" id="tabPack"><button type="button" role="tab" data-t="probar" aria-selected="true" data-en="Try it">Probarlo</button><button type="button" role="tab" data-t="instalar" aria-selected="false" data-en="Install it">Instalarlo</button><button type="button" role="tab" data-t="dudas" aria-selected="false" data-en="FAQ">Dudas</button><button type="button" role="tab" data-t="creadores" aria-selected="false" data-en="Creators">Creadores</button><button type="button" role="tab" data-t="cambios" aria-selected="false" data-en="Changelog">Cambios</button></div>
+          <div data-p="probar" id="probador" class="probador"><p class="w-nota"><span data-en="Drag the items around like in game.">Arrastra los objetos como en el juego.</span> <span class="prob-keys" data-en="Press 1-9 to pick a slot.">Con 1-9 eliges casilla.</span></p><div class="prob-inv" id="probInv" style="--atlas:url('/milopack/probador/rojo.png')"></div></div>
+          <div class="guide" id="guide" data-p="instalar" hidden><div class="guide-stage" aria-live="polite">
+            <figure class="guide-step is-cur" data-step="0" >
+              <svg viewBox="0 0 320 170" aria-hidden="true">
+      <g class="ig-arrow"><path d="M160 14v34M146 36l14 14 14-14"/></g>
+      <g transform="translate(110 62)"><rect class="ig-file" width="100" height="80" rx="10"/><path class="ig-zip" d="M50 0v44M44 6h12M44 14h12M44 22h12M44 30h12M44 38h12"/><rect class="ig-zip-tab" x="42" y="44" width="16" height="14" rx="3"/></g>
+      <text data-en="miloPack Red [32x].zip" class="ig-name" id="guideName" x="160" y="160" text-anchor="middle">miloPack Rojo [32x].zip</text>
+      <g class="ig-badge" transform="translate(218 70)"><rect width="98" height="22" rx="11"/><text data-en="Keep it zipped" x="49" y="15" text-anchor="middle">No descomprimir</text></g>
+    </svg>
+              <figcaption><span class="guide-n">1</span><b data-en="Download the pack">Descarga el pack</b><span data-en="Pick your colour above and hit Download. You get a .zip file: don&#x27;t unzip it, Minecraft reads it as it is.">Elige tu color arriba y pulsa Descargar. Te baja un archivo .zip: no lo descomprimas, Minecraft lo lee así.</span></figcaption>
+            </figure>
+            <figure class="guide-step" data-step="1" hidden>
+              <svg viewBox="0 0 320 170" aria-hidden="true">
+      <g class="ig-btn" transform="translate(18 20)"><rect width="150" height="24" rx="3"/><text data-en="Options..." x="75" y="16" text-anchor="middle">Opciones...</text></g>
+      <g class="ig-btn" transform="translate(18 58)"><rect width="150" height="24" rx="3"/><text data-en="Resource Packs..." x="75" y="16" text-anchor="middle">Paquetes de recursos...</text></g>
+      <g class="ig-btn on" transform="translate(18 96)"><rect width="150" height="24" rx="3"/><text data-en="Open resource pack folder" x="75" y="16" text-anchor="middle">Abrir carpeta de paquetes</text></g>
+      <path class="ig-line" d="M93 46v10M93 84v10"/>
+      <g transform="translate(206 72)"><path class="ig-folder-back" d="M0 10a6 6 0 0 1 6-6h28l8 8h52a6 6 0 0 1 6 6v58a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z"/><rect class="ig-drop" x="34" y="-34" width="32" height="26" rx="5"/><path class="ig-folder-front" d="M0 26h100v50a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z"/><text class="ig-folder-name" x="50" y="62" text-anchor="middle">resourcepacks</text></g>
+    </svg>
+              <figcaption><span class="guide-n">2</span><b data-en="Put it in the folder">Mételo en la carpeta</b><span data-en="In Minecraft 1.8.9 go to Options → Resource Packs → Open resource pack folder and drag the .zip in there.">En Minecraft 1.8.9 ve a Opciones → Paquetes de recursos → Abrir carpeta de paquetes y arrastra ahí el .zip.</span></figcaption>
+            </figure>
+            <figure class="guide-step" data-step="2" hidden>
+              <svg viewBox="0 0 320 170" aria-hidden="true">
+      <g class="ig-col" transform="translate(14 14)"><rect width="134" height="118" rx="6"/><text data-en="Available" x="67" y="18" text-anchor="middle">Disponibles</text></g>
+      <g class="ig-col on" transform="translate(172 14)"><rect width="134" height="118" rx="6"/><text data-en="Selected" x="67" y="18" text-anchor="middle">Seleccionados</text></g>
+      <g class="ig-pack"><rect width="114" height="34" rx="5"/><rect class="ig-pack-ic" x="6" y="6" width="22" height="22" rx="4"/><path class="ig-pack-m" d="M12 23v-7c0-1 1-1.6 2-.7l3 4 3-4c.9-.9 2-.3 2 .7v7"/><text x="34" y="21">miloPack</text></g>
+      <g class="ig-btn on" transform="translate(110 140)"><rect width="100" height="24" rx="3"/><text data-en="Done" x="50" y="16" text-anchor="middle">Listo</text></g>
+    </svg>
+              <figcaption><span class="guide-n">3</span><b data-en="Turn it on">Actívalo</b><span data-en="Back in the game, miloPack shows up on the left. Move it to the right with the arrow and hit Done. On Lunar, Badlion or Feather it works the same, from their packs menu.">Vuelve al juego: miloPack sale en la columna de la izquierda. Pásalo a la derecha con la flecha y pulsa Listo. En Lunar, Badlion o Feather es igual, desde su menú de paquetes.</span></figcaption>
+            </figure>
+          </div>
+          <div class="guide-nav">
+            <button type="button" class="guide-btn" data-dir="-1" aria-label="Paso anterior" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <div class="guide-dots"><button type="button" class="guide-dot" data-go="0" aria-label="Paso 1" aria-current="step"></button><button type="button" class="guide-dot" data-go="1" aria-label="Paso 2"></button><button type="button" class="guide-dot" data-go="2" aria-label="Paso 3"></button></div>
+            <button type="button" class="guide-btn is-next" data-dir="1" aria-label="Siguiente paso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+          <ul class="w-lista" data-p="dudas" hidden><li><b data-en="Does it work on Lunar, Badlion or Feather?">¿Funciona en Lunar, Badlion o Feather?</b><span class="w-d" data-en="Yes. Those clients run 1.8.9 and take regular texture packs. You install it the same way, from the client&#x27;s resource packs menu.">Sí. Esos clientes son de la 1.8.9 y aceptan packs de texturas normales. Se instala igual, desde el menú de paquetes de recursos del cliente.</span></li><li><b data-en="Which version is it for?">¿Para qué versión es?</b><span class="w-d" data-en="Minecraft Java Edition 1.8.9 only. It doesn&#x27;t work on Bedrock (mobile or console) or on newer versions like 1.21.">Solo para Minecraft Java Edition 1.8.9. No funciona en Bedrock (móvil o consola) ni en versiones nuevas como la 1.21.</span></li><li><b data-en="The sky or the glass doesn&#x27;t look right">El cielo o el cristal no se ven como deberían</b><span class="w-d" data-en="The custom sky and connected glass need OptiFine or a client with those options. Look for them in the video settings (custom sky and connected textures) and turn them on.">El cielo personalizado y el cristal conectado necesitan OptiFine o un cliente que tenga esas opciones. Búscalas en los ajustes de vídeo (cielo personalizado y texturas conectadas) y actívalas.</span></li><li><b data-en="Is it free?">¿Es gratis?</b><span class="w-d" data-en="Yes, completely free.">Sí, totalmente gratis.</span></li></ul>
+          <div data-p="creadores" hidden class="w-crea">
+            <p class="w-nota" data-en="Using miloPack in a video, short or stream? Go for it! Paste this into your description:">¿Vas a usar miloPack en un vídeo, short o directo? ¡Adelante! Copia esto en la descripción:</p>
+            <div class="w-copia"><span id="creditText" data-en="Texture pack: miloPack by @oldmilo → https://oldmilo.xyz/milopack">Pack de texturas: miloPack por @oldmilo → https://oldmilo.xyz/milopack</span><button type="button" class="w-min" data-copy="#creditText" data-en="Copy">Copiar</button></div>
+            <div class="w-logo"><img src="/milopack/logo.svg" alt="Logo de miloPack" width="60" height="60" loading="lazy"><span data-en="Use it in thumbnails or on screen. Just don&#x27;t stretch it or change its colors.">Úsalo en miniaturas o en pantalla. Mejor sin deformarlo ni cambiarle los colores.</span><div class="w-bajas"><a class="w-baja" href="/milopack/logo.png" download="milopack-logo.png">PNG<small>512px</small></a><a class="w-baja" href="/milopack/logo.svg" download="milopack-logo.svg">SVG</a></div></div>
+            <ul class="w-normas"><li class="si"><span data-en="Allowed: Use it in videos, shorts and streams, monetized ones included.">Permitido: Úsalo en vídeos, shorts y directos, también monetizados.</span></li><li class="si"><span data-en="Allowed: Edit it however you like for personal use.">Permitido: Edítalo para uso personal como quieras.</span></li><li class="no"><span data-en="Not allowed: Reuploading it to other sites or selling it.">No permitido: Resubirlo a otras webs o venderlo.</span></li><li class="no"><span data-en="Not allowed: Sharing it through ad-based link shorteners. Always link to oldmilo.xyz/milopack.">No permitido: Compartirlo con acortadores de enlaces con anuncios. Enlaza siempre a oldmilo.xyz/milopack.</span></li></ul>
+          </div>
+          <ul class="w-lista" data-p="cambios" hidden><li><span class="pf-k" data-en="November 2026">Noviembre 2026</span><b>v1.0</b><span class="w-d" data-en="First release of miloPack, 32x for Minecraft 1.8.9. Six colours: red, purple, blue, green, pink and yellow. Swords, tools, armour, blocks, menus, connected glass and custom sky.">Primera versión de miloPack, 32x para Minecraft 1.8.9. Seis colores: rojo, morado, azul, verde, rosa y amarillo. Espadas, herramientas, armaduras, bloques, menús, cristal conectado y cielo personalizado.</span></li><li><span class="pf-k" data-en="October 2026">Octubre 2026</span><b data-en="In development">En desarrollo</b><span class="w-d" data-en="New logo and website for miloPack.">Nuevo logo y página web de miloPack.</span></li><li><b data-en="Older versions">Versiones anteriores</b><span class="w-d" data-en="v1.0 is the first version of miloPack. When an update comes out, you&#x27;ll be able to download older versions here.">La v1.0 es la primera versión de miloPack. Cuando llegue alguna actualización, aquí podrás descargar las versiones antiguas.</span></li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-s" id="proyectos" data-n="Proyectos|Projects">
+      <div class="pf-col">
+        <h2 class="pf-h" data-en="What I&#x27;m building">Lo que estoy creando</h2>
+        <article class="pf-g pf-x pf-ficha" style="--i:2"><b class="w-t">Portfolio</b><p class="pf-p" data-en="I set up Minecraft servers and code their plugins. See how I work here.">Configuro servidores de Minecraft y programo sus plugins. Aquí ves cómo trabajo.</p><a class="action-btn primary" href="#portfolio" data-en="Open the portfolio">Entrar en el portfolio</a></article>
+        <article class="pf-g pf-x pf-ficha" style="--i:3"><b class="w-t">Pixelario</b><p class="pf-p" data-en="Do you make texture packs? My other site: a place where anyone can upload their packs and download other people&#x27;s.">¿Haces packs de texturas? Mi otra web: un sitio donde cualquiera puede subir sus packs y descargar los de otros.</p><a class="action-btn" href="https://pixelario.es" target="_blank" rel="noopener" data-goatcounter-click="clic-pixelario-sobremi" data-en="Open Pixelario">Abrir Pixelario</a></article>
+      </div>
+    </section>
+
+    <section class="pf-s is-der" id="contacto" data-n="Contacto|Contact">
+      <div class="pf-col">
+        <h2 class="pf-h is-l" data-en="Say hi">Escríbeme</h2>
+        <div class="pf-g pf-x pf-ficha" style="--i:2">
+          <div class="w-copia"><span id="copyText">contacto@oldmilo.xyz</span><button type="button" class="w-min" data-copy="#copyText" data-goatcounter-click="copiar-email" aria-live="polite" data-en="Copy">Copiar</button></div>
+          <a class="action-btn primary" data-goatcounter-click="clic-email" href="mailto:contacto@oldmilo.xyz" data-en="Open in my email app">Abrir en mi app de correo</a>
+          <ul class="w-redes"><li><a href="https://www.youtube.com/@oldmiilo" target="_blank" rel="noopener"><b>YouTube</b><span>@oldmiilo</span></a></li><li><a href="https://www.tiktok.com/@user81737491837" target="_blank" rel="noopener"><b>TikTok</b><span data-en="My profile">Mi perfil</span></a></li><li><a href="https://www.instagram.com/camilo.magiic/" target="_blank" rel="noopener"><b>Instagram</b><span>camilo.magiic</span></a></li><li><a href="https://twitch.tv/plaiices" target="_blank" rel="noopener"><b>Twitch</b><span>plaiices</span></a></li><li><a data-link="discord" href="https://discord.com/users/920277732288516117" target="_blank" rel="noopener"><b>Discord</b><span>plaices</span></a></li><li><a href="https://open.spotify.com/user/31m6ciqimxrfobgx45ibn7wowaky" target="_blank" rel="noopener"><b>Spotify</b><span data-en="My profile">Mi perfil</span></a></li></ul>
+        </div>
+        <div class="w-fin pf-x" style="--i:3"><button type="button" class="action-btn" data-open="shareOverlay" data-en="Share and QR code">Compartir y QR</button><a class="credit" data-goatcounter-click="clic-made-by" href="https://www.youtube.com/@oldmiilo" target="_blank" rel="noopener">made by milo</a></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="vista" id="vPort" hidden>
+    <section class="pf-s" id="portfolio" data-n="Inicio|Home">
+      <div class="w-ancho">
+        <h2 class="pf-h is-xl" data-en="I set up servers. I code plugins.">Configuro servidores. Programo plugins.</h2>
+        <p class="pf-p pf-x" style="--i:4" data-en="I&#x27;m Camilo. I get your Minecraft server ready to open.">Soy Camilo. Dejo tu servidor de Minecraft listo para abrir.</p>
+        <div class="pf-b pf-x" style="--i:5"><a class="action-btn primary" href="#p-contacto" data-en="Tell me your idea">Cuéntame tu idea</a><a class="action-btn" href="#p-vyrex" data-en="See my work">Ver trabajos</a></div>
+      </div>
+    </section>
+
+    <section class="pf-s" id="p-configurador" data-n="Configurador|Server setup">
+      <div class="pf-col">
+        <h2 class="pf-h" data-en="Change a value, change the world">Cambia un valor y cambia el mundo</h2>
+        <div class="pf-g pf-x w-panel" style="--i:2"><div class="pf-ops" id="ops"></div><div class="pf-yml"><header><i></i><i></i><i></i><span>config.yml</span><small id="est" role="status"></small></header><pre id="yml" tabindex="0"></pre></div></div>
+      </div>
+    </section>
+
+    <section class="pf-s is-der" id="p-plugins" data-n="Plugins|Plugins">
+      <div class="pf-col">
+        <h2 class="pf-h" data-en="If it doesn&#x27;t exist, I&#x27;ll code it">Si no existe, lo programo</h2>
+        <div class="pf-g pf-x w-panel" style="--i:2"><div class="pf-cmd" id="cmd"></div><div class="pf-yml"><header><i></i><i></i><i></i><span id="file"></span><small data-en="Example">Ejemplo</small></header><pre id="java" tabindex="0"></pre></div></div>
+      </div>
+      <div class="pf-g pf-board is-off" id="board"><b>oldmilo</b><span><span data-en="Players">Jugadores</span><i id="bJ">12</i></span><span><span data-en="Coins">Monedas</span><i id="bM">0</i></span><span><span data-en="Blocks">Bloques</span><i id="bB">0</i></span></div>
+    </section>
+
+    <section class="pf-s is-centro" id="p-servicios" data-n="Servicios|Services">
+      <div class="w-cab"><h2 class="pf-h" data-en="This is what I set up">Esto es lo que configuro</h2></div>
+      <ul class="w-lados is-serv">
+        <li class="pf-g pf-x w-serv" style="--i:0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.6 3-5.5 6-5.5 1.3 0 2.5.3 3.5 1"/><path d="M17.5 12.5l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z"/></svg><b data-en="Ranks and permissions">Rangos y permisos</b><span class="w-d" data-en="Everyone can do what they should and nothing else.">Cada uno puede hacer lo que le toca y nada más.</span></li><li class="pf-g pf-x w-serv" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg><b data-en="Economy and shops">Economía y tiendas</b><span class="w-d" data-en="Prices and shops that last longer than a week.">Precios y tiendas que aguantan más de una semana.</span></li><li class="pf-g pf-x w-serv" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 2.8v5.4c0 4.6-3 8-7.5 9.8-4.5-1.8-7.5-5.2-7.5-9.8V5.8z"/><path d="M8.8 12l2.3 2.3 4.2-4.5"/></svg><b data-en="Protection">Protección</b><span class="w-d" data-en="Locked-down spawn and logs to undo any damage.">Spawn blindado y registro para deshacer destrozos.</span></li><li class="pf-g pf-x w-serv" style="--i:3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M9.5 9.5v10"/></svg><b data-en="Menus, TAB and scoreboard">Menús, TAB y marcador</b><span class="w-d" data-en="The first thing people see, in your brand colours.">Lo primero que se ve, con los colores de tu marca.</span></li><li class="pf-g pf-x w-serv" style="--i:4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 17.5a9 9 0 1 1 15.6 0"/><path d="M12 13.5l4-4.5"/><circle cx="12" cy="13.5" r="1.4"/></svg><b data-en="Performance">Rendimiento</b><span class="w-d" data-en="Tuned Paper and lag tracked down with spark.">Paper ajustado y el lag localizado con spark.</span></li><li class="pf-g pf-x w-serv" style="--i:5"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M10.8 18h2.4"/></svg><b data-en="Versions, Bedrock and Discord">Versiones, Bedrock y Discord</b><span class="w-d" data-en="They join from other versions, phone or console.">Entran desde otras versiones, el móvil o la consola.</span></li>
+      </ul>
+    </section>
+
+    <section class="pf-s" id="p-vyrex" data-n="Vyrex|Vyrex">
+      <div class="pf-col is-corta">
+        <h2 class="pf-h is-l">Vyrex</h2>
+        <div class="pf-g pf-x pf-ficha" style="--i:2"><span class="pf-tag" data-en="In progress">En construcción</span><p class="pf-p" data-en="My survival server, plugins only. The setup, the logo and every rank colour are mine.">Mi servidor survival, solo con plugins. La configuración, el logo y los colores de cada rango son míos.</p><ul class="pf-ranks"><li style="--c:#c9c4dd">Usuario</li><li style="--c:#c9a6ff">VIP</li><li style="--c:#e6d6ff">MVP</li><li style="--c:#7fdbff">Mod</li><li style="--c:#ff8c9b">Admin</li></ul></div>
+      </div>
+    </section>
+
+    <section class="pf-s is-der" id="p-pixelario" data-n="Pixelario|Pixelario">
+      <div class="pf-g w-fotos is-una pf-x"><img src="/portfolio/pixelario.webp" width="1200" height="588" alt="Portada de Pixelario" loading="lazy" decoding="async"></div>
+      <div class="pf-col is-corta">
+        <h2 class="pf-h is-l">Pixelario</h2>
+        <div class="pf-g pf-x pf-ficha" style="--i:2"><p class="pf-p" data-en="My site to upload texture packs and try them in 3D before downloading.">Mi web para subir packs de texturas y probarlos en 3D antes de descargarlos.</p><a class="action-btn primary" href="https://pixelario.es" target="_blank" rel="noopener" data-goatcounter-click="clic-pixelario-portfolio" data-en="Open Pixelario">Abrir Pixelario</a></div>
+      </div>
+    </section>
+
+    <section class="pf-s" id="p-milopack" data-n="miloPack|miloPack">
+      <div class="pf-col is-corta">
+        <h2 class="pf-h is-l">miloPack</h2>
+        <div class="pf-g pf-x pf-ficha w-pal" style="--i:2"><p class="pf-p" data-en="My texture pack for Java 1.8.9. Free, in six colours.">Mi pack de texturas para Java 1.8.9. Gratis y en seis colores.</p><div class="pf-items" role="group"><button type="button" data-n="0" aria-pressed="true" aria-label="Espada" data-en-l="Sword"><i style="--n:0"></i></button><button type="button" data-n="1" aria-pressed="false" aria-label="Manzana dorada" data-en-l="Golden apple"><i style="--n:1"></i></button><button type="button" data-n="2" aria-pressed="false" aria-label="Perla de ender" data-en-l="Ender pearl"><i style="--n:2"></i></button><button type="button" data-n="3" aria-pressed="false" aria-label="Casco" data-en-l="Helmet"><i style="--n:3"></i></button><button type="button" data-n="4" aria-pressed="false" aria-label="Pechera" data-en-l="Chestplate"><i style="--n:4"></i></button></div><div class="pack-colors" role="radiogroup"><button type="button" role="radio" aria-checked="true" data-pack="rojo" data-name="Rojo" data-name-en="Red" data-size="24,9 MB" data-rgb="235, 57, 32" style="--c:235, 57, 32" aria-label="Rojo" data-en-l="Red"></button><button type="button" role="radio" aria-checked="false" data-pack="morado" data-name="Morado" data-name-en="Purple" data-size="25,0 MB" data-rgb="124, 91, 255" style="--c:124, 91, 255" aria-label="Morado" data-en-l="Purple"></button><button type="button" role="radio" aria-checked="false" data-pack="azul" data-name="Azul" data-name-en="Blue" data-size="25,2 MB" data-rgb="45, 132, 254" style="--c:45, 132, 254" aria-label="Azul" data-en-l="Blue"></button><button type="button" role="radio" aria-checked="false" data-pack="verde" data-name="Verde" data-name-en="Green" data-size="25,1 MB" data-rgb="56, 255, 172" style="--c:56, 255, 172" aria-label="Verde" data-en-l="Green"></button><button type="button" role="radio" aria-checked="false" data-pack="rosa" data-name="Rosa" data-name-en="Pink" data-size="25,1 MB" data-rgb="254, 45, 135" style="--c:254, 45, 135" aria-label="Rosa" data-en-l="Pink"></button><button type="button" role="radio" aria-checked="false" data-pack="amarillo" data-name="Amarillo" data-name-en="Yellow" data-size="25,0 MB" data-rgb="255, 183, 35" style="--c:255, 183, 35" aria-label="Amarillo" data-en-l="Yellow"></button></div><a class="action-btn primary" href="#milopack" data-en="See the pack">Ver el pack</a></div>
+      </div>
+    </section>
+
+    <section class="pf-s" id="p-staff" data-n="Servidores|Servers">
+      <div class="w-cab is-izq"><h2 class="pf-h" data-en="I&#x27;ve been staff at">He sido staff en</h2></div>
+      <div class="pf-band pf-x" style="--i:1"><ul><li>QuarkCraft</li><li>NauticMC</li><li>ZoneCraft</li><li>HyCraft</li><li>PrismaMC</li><li>SilexPvP</li><li>Hystic</li><li aria-hidden="true">QuarkCraft</li><li aria-hidden="true">NauticMC</li><li aria-hidden="true">ZoneCraft</li><li aria-hidden="true">HyCraft</li><li aria-hidden="true">PrismaMC</li><li aria-hidden="true">SilexPvP</li><li aria-hidden="true">Hystic</li></ul></div>
+    </section>
+
+    <section class="pf-s" id="p-trabajo" data-n="Cómo trabajo|How I work">
+      <div class="pf-col">
+        <h2 class="pf-h" data-en="How I work">Así trabajo</h2>
+        <div class="pf-g pf-x w-panel" style="--i:2"><div class="w-pasos" id="pasos"><button type="button" data-f="idea" aria-pressed="true"><b>1</b><span><strong data-en="You tell me">Me lo cuentas</strong><small data-en="The server you have in mind, the version and anything you already have.">Qué servidor tienes en mente, la versión y lo que ya tengas hecho.</small></span></button><button type="button" data-f="prueba" aria-pressed="false"><b>2</b><span><strong data-en="I show you a preview">Te enseño una prueba</strong><small data-en="You see it running before it&#x27;s finished and tell me what you&#x27;d change.">Lo ves funcionando antes de que esté terminado y me dices qué cambiarías.</small></span></button><button type="button" data-f="entrega" aria-pressed="false"><b>3</b><span><strong data-en="I hand it over">Te lo entrego</strong><small data-en="Once it&#x27;s how you want it, it&#x27;s ready to open.">Cuando está como lo quieres, te lo dejo listo para abrir.</small></span></button></div><p class="w-nota" data-en="Price and timing depend on what you ask for. I tell you both before I start.">El precio y el plazo dependen de lo que pidas. Te digo los dos antes de empezar.</p><a class="action-btn primary" href="#p-contacto" data-en="Tell me your idea">Cuéntame tu idea</a></div>
+      </div>
+    </section>
+
+    <section class="pf-s is-der" id="p-contacto" data-n="Contacto|Contact">
+      <div class="pf-col">
+        <h2 class="pf-h" data-en="Shall we build yours?">¿Montamos el tuyo?</h2>
+        <form class="pf-g pf-x pf-ficha" id="form" style="--i:2">
+          <fieldset class="pf-pick"><legend class="pf-k" data-en="Game mode">Modalidad</legend><label><input id="op1" type="radio" name="m" value="0" checked><span>Survival</span></label><label><input id="op2" type="radio" name="m" value="1"><span>Skyblock</span></label><label><input id="op3" type="radio" name="m" value="2"><span>Practice</span></label><label><input id="op4" type="radio" name="m" value="3"><span data-en="Other">Otra</span></label></fieldset>
+          <fieldset class="pf-pick"><legend class="pf-k" data-en="I need">Necesito</legend><label><input id="op5" type="checkbox" name="n" value="0" checked><span data-en="Full setup">Configurarlo entero</span></label><label><input id="op6" type="checkbox" name="n" value="1"><span data-en="A plugin">Un plugin</span></label><label><input id="op7" type="checkbox" name="n" value="2"><span data-en="Fixing what I have">Arreglar lo que tengo</span></label></fieldset>
+          <textarea class="pf-idea" id="idea" aria-label="Tu idea" data-en-l="Your idea" placeholder="Cuéntame tu idea" data-en-p="Tell me your idea" maxlength="600"></textarea>
+          <p class="pf-msg" id="msg"></p>
+          <div class="pf-env"><a class="action-btn primary" id="mail" href="mailto:contacto@oldmilo.xyz" data-goatcounter-click="portfolio-correo" data-en="Send by email">Enviar por correo</a><button class="action-btn" type="button" id="cop" data-en="Copy message">Copiar mensaje</button><button class="action-btn" type="button" id="dis">Discord: plaices</button></div>
+        </form>
+        <p class="w-pie" data-en="Not approved by or associated with Mojang.">Ni aprobado por Mojang ni asociado con Mojang.</p>
+      </div>
+    </section>
+  </div>
+  </main>
+
+  <div class="dialog-overlay" id="adventOverlay" aria-hidden="true">
+    <div class="dialog advent" role="dialog" aria-modal="true" aria-labelledby="adventTitle" tabindex="-1">
+      <button class="dialog-close" type="button" data-close aria-label="Cerrar">×</button>
+      <h2 class="dialog-title" id="adventTitle" data-en="Advent calendar">Calendario de Adviento</h2>
+      <p class="dialog-text" id="adventSub" data-en="A new box opens every day with a gift for you.">Cada día se abre una casilla con un regalo para ti.</p>
+      <div class="advent-grid" id="adventGrid"></div>
+      <div class="advent-gift" id="adventGift" hidden></div>
+    </div>
+  </div>
+  <div class="dialog-overlay" id="shareOverlay" aria-hidden="true">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="shareTitle" tabindex="-1">
+      <button class="dialog-close" type="button" data-close aria-label="Cerrar">×</button>
+      <h2 class="dialog-title" id="shareTitle" data-en="Share">Compartir</h2>
+      <p class="dialog-text" data-en="Scan the code or send the link to anyone you like.">Escanea el código o pásale el enlace a quien quieras.</p>
+      <div class="qr-wrap"><img src="/qr.svg" alt="Código QR de oldmilo.xyz" width="220" height="220" loading="lazy" decoding="async"></div>
+      <div class="copy-box">
+        <span id="shareText">oldmilo.xyz</span>
+        <button class="copy-btn" type="button" data-copy="#shareText" data-goatcounter-click="copiar-enlace" aria-live="polite" data-en="Copy">Copiar</button>
+      </div>
+      <button class="mail-btn" type="button" id="shareNative" data-goatcounter-click="compartir-app" hidden data-en="Share via app">Compartir con una app</button>
+      <a class="mail-btn" href="/qr.svg" download="oldmilo-qr.svg" data-goatcounter-click="descargar-qr" data-en="Download QR">Descargar QR</a>
+    </div>
+  </div>
+
+  <script>(()=>{const r=document.documentElement,b=document.body;if(b.dataset.boot)return;b.dataset.boot='1';document.querySelectorAll('.animate-item').forEach((e,i)=>e.style.setProperty('--i',i));if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('.card h1, .pack-container h1').forEach((h)=>{if(h.children.length)return;const w=h.textContent;h.setAttribute('aria-label',w);h.classList.add('split');let k=0;h.innerHTML=w.split(' ').map((x)=>'<span class="w" aria-hidden="true">'+x.split('').map((c)=>'<span class="ch" style="--c:'+(k++)+'">'+c+'</span>').join('')+'</span>').join(' ');});setTimeout(()=>requestAnimationFrame(()=>b.classList.add('loaded')),r.classList.contains('wipe-pending')?30:0);})();</script>
+  <script src="/js/base.js?v=977e6198"></script>
+  <script src="/js/adviento.js?v=977e6198"></script>
+  <script src="/js/pack.js?v=977e6198"></script>
+  <script src="/js/visor.js?v=977e6198"></script>
+  <script src="/js/web.js?v=977e6198"></script>
 </body>
 </html>
