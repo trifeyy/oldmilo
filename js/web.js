@@ -20,7 +20,7 @@
   all('.pf-h').forEach((h) => {
     const t = h.textContent;
     h.setAttribute('aria-label', t);
-    h.innerHTML = t.split(' ').map((w, i) => `<span class="w1" aria-hidden="true"><i style="--i:${i}">${esc(w)}</i></span>`).join(' ');
+    h.innerHTML = t.split(' ').map((w, i) => `<span class="w1" aria-hidden="true"><i style="--i:${i}">${esc(w).replace('íb', '<span class="ib">ı<b></b></span>b')}</i></span>`).join(' ');
   });
 
   // 2. Que se ve detras de cada seccion. w y h: lo que ocupa la figura, en bloques. m: lo mismo en estrecho
@@ -412,7 +412,7 @@ lado.getScore("Monedas").setScore(saldo);`, () => { $('board').classList.toggle(
     if (n === 'v') return { L: F.letraV(), brillo: 0.32 };
     return { L: F.letraM(hex()), brillo: 0.35 };
   };
-  const empieza = () => Promise.all([import(url('js/escena.js?v=48f81c2d')), import(url('js/formas.js?v=48f81c2d')), skin().then((x) => { sk = x; }), ponCapa(), lamina(color)]).then(([{ crearEscena }, f]) => {
+  const empieza = () => Promise.all([import(url('js/escena.js?v=a6555cf8')), import(url('js/formas.js?v=a6555cf8')), skin().then((x) => { sk = x; }), ponCapa(), lamina(color)]).then(([{ crearEscena }, f]) => {
     F = f;
     let color0 = hex();
     isla = window.isla = crearEscena(lienzo, { quieto, movil: !fino, acento: color0, figura, alBajar: (n) => root.classList.toggle('ligera', n > 1) });
