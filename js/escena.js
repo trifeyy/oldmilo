@@ -10,6 +10,7 @@ function ruido(x, z, s) {
   const a = azar(x0, z0, s), b = azar(x0 + 1, z0, s), c = azar(x0, z0 + 1, s), d = azar(x0 + 1, z0 + 1, s);
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
+const K = (x, y, z) => (x + 64) * 65536 + (y + 128) * 256 + z + 64;
 const elige = (a, r) => a[Math.min(a.length - 1, Math.floor(r * a.length))];
 
 const BIOMAS = {
@@ -28,8 +29,7 @@ export const HORAS = {
 // ---------------------------------------------------------------- generar
 function generar(c) {
   const B = BIOMAS[c.bioma], R = 6.2 + c.tamano * 1.55, bloques = new Map(), agua = [], alt = new Map(), tapado = new Set();
-  const k = (x, y, z) => x + ',' + y + ',' + z;
-  const pon = (x, y, z, top, side = top, emi = 0) => bloques.set(k(x, y, z), { x, y, z, top, side, emi });
+  const pon = (x, y, z, top, side = top, emi = 0) => bloques.set(K(x, y, z), { x, y, z, top, side, emi });
   const ang = .62, lx = Math.cos(ang), lz = Math.sin(ang), charco = [lx * R * .62, lz * R * .62];
   const L = Math.ceil(R + 1);
   for (let x = -L; x <= L; x++) for (let z = -L; z <= L; z++) {
@@ -240,8 +240,8 @@ const pinta = (hex) => { AC = hex; AC2 = '#' + new THREE.Color(hex).lerp(new THR
 // ---------------------------------------------------------------- escena
 export function crearEscena(lienzo, { quieto = false, movil = false, acento, figura, alBajar } = {}) {
   if (acento) pinta(acento);
-  const r3 = new THREE.WebGLRenderer({ canvas: lienzo, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  r3.shadowMap.enabled = true; r3.shadowMap.type = THREE.PCFShadowMap; r3.shadowMap.autoUpdate = false;
+  const r3 = new THREE.WebGLRenderer({ canvas: lienzo, alpha: false, antialias: true, powerPreference: 'high-performance' });
+  r3.debug.checkShaderErrors = false; r3.shadowMap.enabled = true; r3.shadowMap.type = THREE.PCFShadowMap; r3.shadowMap.autoUpdate = false;
   r3.toneMapping = THREE.ACESFilmicToneMapping; r3.toneMappingExposure = 1.12;
   const esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 320), mundo = new THREE.Group(); mundo.visible = false; esc.add(mundo);
 
@@ -308,22 +308,30 @@ export function crearEscena(lienzo, { quieto = false, movil = false, acento, fig
 
   // bandada: los bloques que forman cada figura
   const NB = 2900, banda = bandada(NB), at2 = banda.userData.at, hechas = {}; banda.visible = false; esc.add(banda);
-  let origen = '', destino = '', m = 1, dura = 1.25, plano = null, desliza = 0, base = 0, t0 = 0;
+  let origen = '', destino = '', m = 1, dura = 1, plano = null, desliza = 0, base = 0, t0 = 0;
   const rot0 = new THREE.Vector3(), rot1 = new THREE.Vector3(), cam0 = {};
   const dame = (n) => (n === 'isla' ? { L: [...sitio.values()].map(({ b }) => ({ x: b.x, y: b.y, z: b.z, s: 1, t: b.top, d: b.side })) } : hechas[n] || (hechas[n] = figura(n)));
   const cual = (n) => hechas[n] || {};
   const C1 = new THREE.Color();
   // escribe una figura en el lado 0 (de donde salen) o 1 (a donde van)
-  function vuelca(n, lado) {
-    const fg = dame(n), L = fg.L.map((v, i) => [v.y + azar(i, 7) * 5, v]).sort((x, y) => x[0] - y[0]), p = at2['aP' + lado].array, t = at2['aT' + lado].array, d = at2['aS' + lado].array, k = L.length;
+  const cuantos = [NB, NB];
+  function cuenta(n) {
+    const fg = dame(n); if (fg.buf) return fg;
+    const L = fg.L.map((v, i) => [v.y + azar(i, 7) * 5, v]).sort((x, y) => x[0] - y[0]), p = new Float32Array(NB * 4), t = new Float32Array(NB * 3), d = new Float32Array(NB * 3), k = L.length, tonos = {};
+    const tono = (c) => tonos[c] || (tonos[c] = C1.set(c).toArray());
     for (let i = 0; i < NB; i++) {
       const v = L[i]?.[1];
-      if (v) { p[i * 4] = v.x; p[i * 4 + 1] = v.y; p[i * 4 + 2] = v.z; p[i * 4 + 3] = v.s; C1.set(v.t).toArray(t, i * 3); if (v.d) C1.set(v.d); C1.toArray(d, i * 3); continue; }
+      if (v) { p[i * 4] = v.x; p[i * 4 + 1] = v.y; p[i * 4 + 2] = v.z; p[i * 4 + 3] = v.s; const a = tono(v.t); t.set(a, i * 3); d.set(v.d ? tono(v.d) : a, i * 3); continue; }
       // los que sobran quedan flotando alrededor o se esconden
-      const an = azar(i, 1, 4) * 6.283, l = 12 + azar(i, 2, 4) * 16; p.set([Math.cos(an) * l, (azar(i, 3, 4) - .5) * 24, Math.sin(an) * l, n !== 'isla' && i % 14 === 0 ? .12 + azar(i, 5, 4) * .26 : 0], i * 4);
-      C1.set(L[i % k][1].t).toArray(t, i * 3); C1.toArray(d, i * 3);
+      const an = azar(i, 1, 4) * 6.283, l = 12 + azar(i, 2, 4) * 16, a = tono(L[i % k][1].t); p.set([Math.cos(an) * l, (azar(i, 3, 4) - .5) * 24, Math.sin(an) * l, n !== 'isla' && i < k + 90 ? .12 + azar(i, 5, 4) * .26 : 0], i * 4);
+      t.set(a, i * 3); d.set(a, i * 3);
     }
-    if (lado) for (let i = 0; i < NB; i++) at2.aR.array[i * 4] = Math.min(1, Math.max(0, .7 * (1 - Math.min(1, i / k)) + .3 * azar(i, 9, 2)));
+    fg.buf = [p, t, d]; fg.k = k; return fg;
+  }
+  function vuelca(n, lado) {
+    const fg = cuenta(n), [p, t, d] = fg.buf; at2['aP' + lado].array.set(p); at2['aT' + lado].array.set(t); at2['aS' + lado].array.set(d);
+    if (lado) for (let i = 0; i < NB; i++) at2.aR.array[i * 4] = Math.min(1, Math.max(0, .7 * (1 - Math.min(1, i / fg.k)) + .3 * azar(i, 9, 2)));
+    cuantos[lado] = Math.min(NB, fg.k + 90); banda.geometry.instanceCount = Math.max(...cuantos);
     V.uO.value.setComponent(lado, fg.ola ? 1 : 0); V.uE.value.setComponent(lado, fg.brillo || 0);
   }
   const sube = () => { for (const q in at2) at2[q].needsUpdate = true; };
@@ -338,38 +346,72 @@ export function crearEscena(lienzo, { quieto = false, movil = false, acento, fig
       for (const n of ['aT', 'aS']) for (let h = 0; h < 3; h++) { const a = A[n + 0].array, b = A[n + 1].array; a[i * 3 + h] += (b[i * 3 + h] - a[i * 3 + h]) * k; }
       em += k;
     }
-    V.uE.value.x += (V.uE.value.y - V.uE.value.x) * em / NB; V.uO.value.x = 0;
+    cuantos[0] = Math.max(...cuantos); V.uE.value.x += (V.uE.value.y - V.uE.value.x) * em / NB; V.uO.value.x = 0;
   }
   // lo que estaba en el lado 1 pasa a ser la salida
   function pasa() {
-    if (destino === 'isla') vuelca('isla', 0); else for (const q of ['aP', 'aT', 'aS']) at2[q + 0].array.set(at2[q + 1].array);
+    if (destino === 'isla') vuelca('isla', 0); else for (const q of ['aP', 'aT', 'aS']) at2[q + 0].array.set(at2[q + 1].array); cuantos[0] = Math.max(...cuantos);
     for (let i = 0; i < NB; i++) at2.aR.array[i * 4 + 3] = 0; V.uO.value.x = V.uO.value.y; V.uE.value.x = V.uE.value.y;
   }
   function cambia(n, fuerza = 1) {
     if (!destino) { destino = n; vuelca(n, 0); vuelca(n, 1); sube(); m = 1; base = 0; t0 = T; return; }
     rot0.set(banda.rotation.x, Math.atan2(Math.sin(banda.rotation.y), Math.cos(banda.rotation.y)), banda.rotation.z); if (m >= 1 && destino === 'isla') rot0.set(0, 0, 0);
     if (m < 1) congela(); else pasa();
-    V.uW.value = fuerza; origen = destino; destino = n; vuelca(n, 1); sube(); m = quieto ? 1 : 0; base = rot0.y; t0 = T; vivoHasta = T + 2.4;
+    V.uW.value = fuerza; origen = destino; destino = n; vuelca(n, 1); sube(); m = quieto ? 1 : 0; base = rot0.y; t0 = T; viva(2.4);
   }
   function posa() {
     const g = cual(destino); if (destino === 'isla' || quieto) return rot1.set(quieto ? g.tumba || 0 : 0, quieto ? g.mira || 0 : 0, 0);
     return rot1.set(g.tumba || 0, g.gira ? base + (T - t0) * g.gira : g.ola ? 0 : Math.sin(T * .55) * (g.vaiven ?? .42) + rx * .3 + (g.mira || 0), g.rueda ? Math.sin(T * 1.05) * g.rueda : 0);
   }
 
+  // el cielo se pinta aqui dentro: repintarlo desde la pagina en cada cambio de seccion era muy caro
+  const cs = { ga: new THREE.Color(), gb: new THREE.Color(), gx: .7, hay: false }; let ancho = 1, alto = 1;
+  const pantalla = (c, v) => c.set(v).convertLinearToSRGB();
+  const MC = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false, toneMapped: false, uniforms: { uGa: { value: new THREE.Color(0x3a1410) }, uGb: { value: new THREE.Color(0x120a10) }, uGx: { value: .7 } },
+    vertexShader: 'varying vec2 u; void main(){ u=position.xy*.5+.5; gl_Position=vec4(position.xy,1.,1.); }',
+    fragmentShader: `uniform vec3 uGa,uGb; uniform float uGx; varying vec2 u;
+      void main(){ vec3 c=mix(uGb,vec3(.0314,.0353,.0471),clamp((1.-u.y)/.94,0.,1.)); float d=length((u-vec2(uGx,.54))/vec2(.75,.7));
+      c=mix(c,uGa,1.-clamp(d/.72,0.,1.)); gl_FragColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5)/255.,1.); }`
+  }), fondo = new THREE.Mesh(new THREE.CircleGeometry(4, 3), MC); fondo.frustumCulled = false; fondo.renderOrder = -1000; esc.add(fondo);
+
+  // estrellas de la noche, detras de todo
+  const EST = [[0.324,0.106,1.0,0.58],[0.821,0.066,2.0,0.54],[0.215,0.06,1.0,0.46],[0.091,0.297,1.0,0.66],[0.947,0.441,1.0,0.54],[0.577,0.278,1.0,0.74],[0.557,0.093,2.0,0.46],[0.118,0.216,1.0,0.66],[0.103,0.4,1.0,0.34],[0.548,0.044,1.0,0.28],[0.496,0.372,1.5,0.64],[0.586,0.317,1.0,0.4],[0.699,0.171,2.0,0.54],[0.495,0.24,2.0,0.47],[0.98,0.083,1.0,0.46],[0.152,0.342,1.0,0.27],[0.765,0.401,1.0,0.69],[0.34,0.245,1.5,0.5],[0.069,0.066,1.0,0.38],[0.061,0.491,1.5,0.57],[0.285,0.27,1.0,0.58],[0.941,0.249,1.5,0.56],[0.059,0.538,1.0,0.31],[0.398,0.642,1.0,0.5],[0.449,0.385,1.5,0.69],[0.864,0.195,1.0,0.46],[0.683,0.266,1.0,0.37],[0.176,0.162,1.5,0.37],[0.831,0.128,1.0,0.39],[0.419,0.258,1.0,0.53],[0.69,0.361,1.0,0.56],[0.457,0.61,2.0,0.73],[0.392,0.279,1.5,0.3],[0.062,0.047,1.0,0.35],[0.11,0.421,2.0,0.3],[0.151,0.071,1.0,0.43],[0.07,0.146,1.0,0.44],[0.955,0.422,1.0,0.49],[0.849,0.695,1.5,0.48],[0.312,0.101,1.0,0.62],[0.479,0.484,1.0,0.51],[0.951,0.37,2.0,0.32],[0.914,0.531,1.0,0.4],[0.696,0.183,1.0,0.43],[0.356,0.156,2.0,0.52],[0.33,0.156,1.0,0.66]];
+  const ge = new THREE.BoxGeometry(1, 1, .001), ae = new Float32Array(EST.flat()); ge.setAttribute('aE', new THREE.InstancedBufferAttribute(ae, 4));
+  const estrellas = new THREE.InstancedMesh(ge, new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { uP: { value: new THREE.Vector2(1, 1) } },
+    vertexShader: 'attribute vec4 aE; uniform vec2 uP; varying vec2 u; varying float a; void main(){ u=position.xy*2.; a=aE.w; gl_Position=vec4(aE.x*2.-1.+position.x*aE.z*4./uP.x,1.-aE.y*2.+position.y*aE.z*4./uP.y,1.,1.); }',
+    fragmentShader: 'varying vec2 u; varying float a; void main(){ gl_FragColor=vec4(1.,1.,1.,a*max(0.,1.-length(u))); }'
+  }), EST.length); estrellas.frustumCulled = false; estrellas.renderOrder = -999; estrellas.visible = false; esc.add(estrellas);
+
   const M = new THREE.Matrix4(), IM = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3();
   const planta = (m, i, x, y, z, sx, sy, sz, ry = 0, rx = 0) => { E.set(rx, ry, 0, 'YXZ'); m.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromEuler(E), S.set(sx, sy, sz))); };
   const chispa = (x, y, z, vx, vy, vz, vida, col, tam, g = 14) => { const p = X[ix]; Object.assign(p, { x, y, z, vx, vy, vz, v: vida, V: vida, tam, g }); C.set(col); chispas.instanceColor.setXYZ(ix, C.r, C.g, C.b); chispas.instanceColor.needsUpdate = true; ix = (ix + 1) % NX; };
 
   const BASE = { clima: 'despejado', faroles: true, portal: true };
-  let cfg = null, dat = null, T = 0, vivo = true, visible = true, giro = 0, giroD = 0, vGiro = 0, rx = 0, ry = 0, xr = 0, yr = 0, clan = 0, clanD = 0, avisos = {}, k0 = 0, vivoHasta = 6, nivel = 0;
-  let nv = 1, bl = 0, hayRaton = false, med = 0, nf = 0, cuadro = 0, pr = Math.min(devicePixelRatio || 1, 1.5); const pr0 = pr, C2 = new THREE.Color(), cLuz = new THREE.Color(AC); r3.setPixelRatio(pr); let iLuz = 1.9;
+  let cfg = null, dat = null, T = 0, vivo = true, visible = true, giro = 0, giroD = 0, vGiro = 0, rx = 0, ry = 0, xr = 0, yr = 0, clan = 0, clanD = 0, avisos = {}, k0 = 0, nivel = 0;
+  let nv = 1, bl = 0, hayRaton = false, cuadro = 0; const C2 = new THREE.Color(), cLuz = new THREE.Color(AC); let iLuz = 1.9;
   U.uClanB.value.set(AC); portal.material.uniforms.uA.value.set(AC);
+  // calidad: se mide lo que tarda la grafica en dibujar y se elige. pr: resolucion, som: cada cuantas imagenes se rehacen las sombras
+  const NIVEL = [{ pr: 1.5, som: 2, luz: true }, { pr: 1.25, som: 3, luz: true }, { pr: movil ? 1 : .85, som: 0, luz: false }, { pr: movil ? .85 : .7, som: 0, luz: false }];
+  let hasta = 0, parado = true, listo = false, ritmo = 1, ant = performance.now();
+  const ahoraMismo = () => performance.now();
+  const sigue = () => { if (parado && vivo && listo && visible) { parado = false; ant = ahoraMismo(); requestAnimationFrame(paso); } };
+  const viva = (seg) => { hasta = Math.max(hasta, ahoraMismo() + seg * 1000); sigue(); };
+  const ponNivel = (n) => { nivel = n; r3.setPixelRatio(Math.min(devicePixelRatio || 1, NIVEL[n].pr)); sol.castShadow = NIVEL[n].som > 0; };
+  // los programas de la grafica se preparan sin parar la pagina, con y sin las luces de la isla
+  const prepara = async () => {
+    const pasada = (si) => { luces.forEach((l, i) => { l.visible = si && (NIVEL[nivel].luz || !i); }); return r3.compileAsync(esc, cam).catch(() => { }); };
+    const isla = pasada(true), banda1 = pasada(false); await Promise.all([isla, banda1]);
+  };
+  const gl = r3.getContext(), punto = new Uint8Array(4);
+  const cuesta = () => { const t = ahoraMismo(); r3.shadowMap.needsUpdate = sol.castShadow; r3.render(esc, cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, punto); return ahoraMismo() - t; };
   const luzA = {}, tomaHora = (h) => { const o = HORAS[h]; return { cielo: new THREE.Color(o.cielo), tierra: new THREE.Color(o.tierra), amb: o.amb, sol: new THREE.Color(o.sol), solI: o.solI, pos: new THREE.Vector3(...o.pos), contra: new THREE.Color(o.contra === 'AC' ? AC : o.contra), contraI: o.contraI, farol: o.farol }; };
   let meta = tomaHora('noche'); Object.assign(luzA, tomaHora('noche'));
 
   // ------------------------------------------------------------ aplicar config
   function oclusion(b, B, i) {
-    const h = (x, y, z) => B.has(x + ',' + y + ',' + z) ? 1 : 0, { x, y, z } = b, o = [];
+    const h = (x, y, z) => B.has(K(x, y, z)) ? 1 : 0, { x, y, z } = b, o = [];
     for (const [ax, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
       let by = 0; const u = ax === 0 ? 1 : 0, v = ax === 2 ? 1 : 2, n = [x, y, z]; n[ax] += s;
       for (let c = 0; c < 4; c++) {
@@ -386,7 +428,7 @@ export function crearEscena(lienzo, { quieto = false, movil = false, acento, fig
     let cambios = 0;
     if (terreno) {
       const oculta = quieto || (destino && !mundo.visible); dat = generar(cfg); const { bloques } = dat, vistos = new Map();
-      bloques.forEach((b, q) => { const { x, y, z } = b; for (const [a, c, d] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) if (!bloques.has((x + a) + ',' + (y + c) + ',' + (z + d))) { vistos.set(q, b); break; } });
+      bloques.forEach((b, q) => { const { x, y, z } = b; for (const [a, c, d] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) if (!bloques.has(K(x + a, y + c, z + d))) { vistos.set(q, b); break; } });
       const primera = !antes;
       sitio.forEach((s, q) => { if (!vistos.has(q)) { at.aMuere.setX(s.i, oculta ? T - 9 : T + azar(s.i, 3) * .18); muriendo.push([T + .8, s.i]); sitio.delete(q); cambios++; } });
       vistos.forEach((b, q) => {
@@ -403,11 +445,11 @@ export function crearEscena(lienzo, { quieto = false, movil = false, acento, fig
       const hielo = cfg.bioma === 'nevado'; matAgua.color.set(dat.B.agua); agua.count = hielo ? 0 : dat.agua.length; dat.agua.forEach(([x, z], i) => { if (i < 260) agua.setMatrixAt(i, M.makeTranslation(x, -.06, z)); }); agua.instanceMatrix.needsUpdate = true;
       bocas = hielo ? [] : dat.agua.filter((a) => a[2]); cascada.count = bocas.length ? NC : 0;
       dat.faroles.forEach(([x, y, z], i) => { halos[i + 1].position.set(x, y, z); luces[i + 1].position.set(x, y + .2, z); }); luces[0].position.set(0, 4, -1.2); halos[0].position.set(0, 4, -2.4);
-      if (destino === 'isla' && m < 1) { vuelca('isla', 1); sube(); } vivoHasta = T + 2.5;
+      if (destino === 'isla' && m < 1) { vuelca('isla', 1); sube(); } viva(2.5);
     }
     while (gente.filter((g) => g.on).length < cfg.jugadores) entra(gente.find((g) => !g.on));
     gente.forEach((g, i) => { if (i >= cfg.jugadores && g.on) { g.on = false; if (antes && !quieto) for (let n = 0; n < 6; n++) chispa(g.x, g.y + 1, g.z, (Math.random() - .5) * 3, 2 + Math.random() * 2, (Math.random() - .5) * 3, .5, '#ffffff', .14); } });
-    meta = tomaHora(cfg.hora); if (quieto || !antes) Object.assign(luzA, tomaHora(cfg.hora));
+    viva(3); meta = tomaHora(cfg.hora); if (quieto || !antes) Object.assign(luzA, tomaHora(cfg.hora));
     return { ms: performance.now() - t0, cambios: antes ? Math.max(cambios, 0) : cambios, bloques: sitio.size };
   }
   const anda = (x, z) => { const h = dat.alt.get(x + ',' + z); return h === undefined || dat.tapado.has(x + ',' + z) ? null : h; };
@@ -421,22 +463,24 @@ export function crearEscena(lienzo, { quieto = false, movil = false, acento, fig
     aplica,
     acento(hex) { pinta(hex); for (const q in hechas) delete hechas[q]; portal.material.uniforms.uA.value.set(AC); U.uClanB.value.set(AC); luces[0].color.set(AC); if (cfg) { const c = cfg; cfg = { ...cfg, bioma: '' }; aplica(c); } if (destino && destino !== 'isla') cambia(destino, .5); },
     // plano: que figura toca y desde donde se mira
-    ve(p, ya) { plano = p; if (ya) for (const q in cam0) delete cam0[q]; if (p.forma !== destino) cambia(p.forma); vivoHasta = T + 2; },
+    ve(p, ya) { plano = p; if (ya) for (const q in cam0) delete cam0[q]; if (p.forma !== destino) cambia(p.forma); viva(2); },
     // figura nueva con el mismo nombre (otra pieza, otro color)
+    // deja lista una figura antes de que haga falta
+    adelanta(n) { if (n !== 'isla') cuenta(n); }, calienta() { if (!tibia && !mundo.visible) { tibia = 1; viva(.1); } },
     renueva(n) { delete hechas[n]; if (destino === n) cambia(n, .8); },
     estalla() { if (!quieto && destino !== 'isla' && m >= 1) cambia(destino, 1.7); },
-    desliza(v) { desliza = v; vivoHasta = T + .6; }, despierta() { vivoHasta = T + 1.2; },
-    gira(d) { giroD += d; vGiro = d; vivoHasta = T + 2; }, raton(x, y) { const r = lienzo.getBoundingClientRect(); rx = (x - r.left) / r.width * 2 - 1; ry = (y - r.top) / r.height * 2 - 1; hayRaton = true; vivoHasta = Math.max(vivoHasta, T + .8); },
-    suelta() { hayRaton = false; vivoHasta = Math.max(vivoHasta, T + .8); },
-    al(q, f) { avisos[q] = f; }, pausa(si) { visible = !si; ant = performance.now(); }, enVuelo: () => m < 1, nivel: () => nivel,
+    desliza(v) { desliza = v; viva(.6); }, despierta() { viva(1.2); },
+    gira(d) { giroD += d; vGiro = d; viva(2); }, raton(x, y) { rx = x / ancho * 2 - 1; ry = y / alto * 2 - 1; hayRaton = true; viva(.8); },
+    suelta() { hayRaton = false; viva(.8); },
+    al(q, f) { avisos[q] = f; }, pausa(si) { visible = !si; viva(1.5); }, enVuelo: () => m < 1, nivel: () => nivel,
     oro() {
-      vivoHasta = T + 16;
+      viva(16);
       for (let i = 0; i < NO; i++) { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * dat.R * .78; O[i] = { x: Math.cos(a) * d, z: Math.sin(a) * d, y: 11 + Math.random() * 13, vy: 0, on: true, r: Math.random() * 6, quieta: 0 }; }
       oro.count = NO;
     },
-    clanes(si) { clanD = si ? 1.12 : 0; gente.forEach((g, i) => { const c = si ? (g.x - g.z * .35 < 0 ? '#2f7dff' : AC) : ROPA[i % 7]; g.bando = si ? (g.x - g.z * .35 < 0 ? -1 : 1) : 0; tinta(cuerpo.userData.at.aTop, i, c); tinta(cuerpo.userData.at.aSide, i, c); tinta(marca.userData.at.aSide, i, c); tinta(marca.userData.at.aTop, i, c); marca.userData.at.aEmi.setX(i, .8); }); for (const m of [cuerpo, marca]) for (const a of ['aTop', 'aSide', 'aEmi']) m.userData.at[a].needsUpdate = true; },
+    clanes(si) { viva(4); clanD = si ? 1.12 : 0; gente.forEach((g, i) => { const c = si ? (g.x - g.z * .35 < 0 ? '#2f7dff' : AC) : ROPA[i % 7]; g.bando = si ? (g.x - g.z * .35 < 0 ? -1 : 1) : 0; tinta(cuerpo.userData.at.aTop, i, c); tinta(cuerpo.userData.at.aSide, i, c); tinta(marca.userData.at.aSide, i, c); tinta(marca.userData.at.aTop, i, c); marca.userData.at.aEmi.setX(i, .8); }); for (const m of [cuerpo, marca]) for (const a of ['aTop', 'aSide', 'aEmi']) m.userData.at[a].needsUpdate = true; },
     fuegos() {
-      vivoHasta = T + 4; if (quieto) return; let n = 0; const tira = () => {
+      viva(4); if (quieto) return; let n = 0; const tira = () => {
         const a = Math.random() * 6.283, x = Math.cos(a) * 5, z = Math.sin(a) * 5, y = 9 + Math.random() * 3, c = [AC, '#ffd166', '#7ab8ff', '#f8bcd6', '#ffffff'][n % 5];
         for (let i = 0; i < 54; i++) { const u = Math.random() * 2 - 1, f = Math.random() * 6.283, s = Math.sqrt(1 - u * u), v = 6 + Math.random() * 1.5; chispa(x, y, z, Math.cos(f) * s * v, u * v + 1, Math.sin(f) * s * v, 1 + Math.random() * .5, i % 4 ? c : '#ffffff', .2, 6); }
         if (++n < 5) setTimeout(tira, 260);
@@ -444,7 +488,7 @@ export function crearEscena(lienzo, { quieto = false, movil = false, acento, fig
     },
     estado: () => ({ jugadores: cfg.jugadores, monedas: O.filter((o) => o && o.on).length, bloques: sitio.size }),
     rompe(px, py) {
-      vivoHasta = T + 3;
+      viva(3);
       if (!mundo.visible) return false;
       const r = lienzo.getBoundingClientRect(), v = new THREE.Vector2((px - r.left) / r.width * 2 - 1, -((py - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(v, cam);
       const h = rc.intersectObject(tierra, false)[0]; if (!h) return false; const i = h.instanceId; if (at.aMuere.getX(i) < 1e8) return false;
@@ -453,20 +497,30 @@ export function crearEscena(lienzo, { quieto = false, movil = false, acento, fig
       if (!quieto) for (let n = 0; n < 12; n++) chispa(x, y, z, (Math.random() - .5) * 6, 2 + Math.random() * 4, (Math.random() - .5) * 6, .7, c, .22);
       setTimeout(() => { at.aNace.needsUpdate = true; }, 460); return true;
     },
-    mide() { vivoHasta = T + 1; const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w || !h) return; r3.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }, salta(t) { T += t; for (let i = 0; i < t * 20; i++) k0 += .05; }
+    calidad(n) { return baja(n); }, noche(si) { estrellas.visible = si; viva(.5); },
+    // cielo de la seccion: colores y centro del brillo
+    cielo(a, b, x) { pantalla(cs.ga, a); pantalla(cs.gb, b); cs.gx = x; if (!cs.hay) { cs.hay = true; MC.uniforms.uGa.value.copy(cs.ga); MC.uniforms.uGb.value.copy(cs.gb); MC.uniforms.uGx.value = x; } viva(1.6); },
+    mide() { const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w || !h) return; ancho = w; alto = h; estrellas.material.uniforms.uP.value.set(w, h); r3.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); viva(1); }, salta(t) { T += t; for (let i = 0; i < t * 20; i++) k0 += .05; }
   };
 
   // ------------------------------------------------------------ bucle
   const mezcla = (a, b, k) => a + (b - a) * k;
-  let ant = performance.now();
-  function paso(ahora) {
-    if (!vivo) return; requestAnimationFrame(paso);
-    if (!visible || document.hidden || !plano || (destino === 'isla' && !dat)) { ant = ahora; return; }
-    // sin nada que mover va a la mitad de imagenes por segundo
-    const activo = T < vivoHasta; if ((!activo || nivel > 2) && ahora - ant < 30) return;
+  let lentas = [], salta1 = 0, tibia = 0, revisado = 0;
+  function paso() {
+    const ahora = ahoraMismo();
+    if (!vivo || !visible || !listo || document.hidden || !plano || (destino === 'isla' && !dat)) { parado = true; return; }
+    const hueco = ahora - ant, activo = ahora < hasta || m < 1;
+    // en pantallas de 240 Hz no hace falta dibujar 240 veces por segundo
+    if (hueco < 6.4) { requestAnimationFrame(paso); return; }
+    // sin nadie tocando: en equipos buenos sigue moviendose un rato; en los demas se queda quieta y no gasta nada
+    const reposo = !activo && (quieto || ahora > hasta + (nivel === 0 ? 25000 : destino === 'isla' && nivel === 1 ? 12000 : 0));
+    if (!activo && hueco < (nivel ? 30 : 15)) { requestAnimationFrame(paso); return; }
     // los viajes van por reloj: en un equipo lento se ven menos imagenes, pero duran lo mismo
-    const real = Math.min(.4, (ahora - ant) / 1000), dt = Math.min(.05, real); ant = ahora;
-    T += real; U.uT.value = T; const k = 1 - Math.exp(-(dt + k0) * 3.2); k0 = 0;
+    const real = Math.min(.4, hueco / 1000), dt = Math.min(.05, real); ant = ahora;
+    ritmo = mezcla(ritmo, reposo ? 0 : 1, 1 - Math.exp(-real * (reposo ? 3 : 9)));
+    if (reposo && ritmo < .03) { parado = true; return; }
+    requestAnimationFrame(paso);
+    T += real * ritmo; U.uT.value = T; const k = 1 - Math.exp(-(dt + k0) * 3.2); k0 = 0;
     while (muriendo.length && muriendo[0][0] < T) { const i = muriendo.shift()[1]; tierra.setMatrixAt(i, cero); libres.push(i); tierra.instanceMatrix.needsUpdate = true; }
 
     // luz
@@ -476,6 +530,7 @@ export function crearEscena(lienzo, { quieto = false, movil = false, acento, fig
     hemi.color.copy(luzA.cielo); hemi.groundColor.copy(luzA.tierra); hemi.intensity = luzA.amb; sol.color.copy(luzA.sol); sol.intensity = luzA.solI * luzA.g; sol.position.copy(luzA.pos).multiplyScalar(1.6); contra.color.copy(luzA.contra); contra.intensity = luzA.contraI;
     const parpa = 1 + Math.sin(T * 9) * .04;
     luces.forEach((l, i) => { const on = i ? cf.faroles : cf.portal; l.userData.v = mezcla(l.userData.v || 0, on ? 1 : 0, k); const f = l.userData.v * luzA.farol; l.intensity = mundo.visible ? f * (i ? 26 : 46) * parpa : 0; halos[i].visible = f > .02; halos[i].material.opacity = f * (i ? .75 : .5) * parpa; });
+    MC.uniforms.uGa.value.lerp(cs.ga, 1 - Math.exp(-real * 5)); MC.uniforms.uGb.value.lerp(cs.gb, 1 - Math.exp(-real * 5)); MC.uniforms.uGx.value = mezcla(MC.uniforms.uGx.value, cs.gx, 1 - Math.exp(-real * 5));
     portal.material.uniforms.uV.value = mezcla(portal.material.uniforms.uV.value, cf.portal ? 1 : 0, k * .6); portal.visible = portal.material.uniforms.uV.value > .01;
     clan = mezcla(clan, clanD, k * .45); U.uClan.value = clan;
 
@@ -516,7 +571,7 @@ export function crearEscena(lienzo, { quieto = false, movil = false, acento, fig
         if (o.on) planta(oro, q++, o.x, o.y, o.z, .4, .4, .12, T * 3 + o.r);
       } oro.count = q; oro.instanceMatrix.needsUpdate = true;
     } else oro.count = 0;
-    let nx = 0; for (const p of X) if (p.v > 0) { p.v -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vx *= 1 - dt * 1.4; p.vz *= 1 - dt * 1.4; } for (let i = 0; i < NX; i++) { const p = X[i], s = p.v > 0 ? p.tam * Math.min(1, p.v / p.V * 1.8) : 0; nx += s > 0; planta(chispas, i, p.x || 0, p.y || 0, p.z || 0, s, s, s); } chispas.visible = nx > 0; if (nx) chispas.instanceMatrix.needsUpdate = true;
+    if (chispas.visible || X.some((p) => p.v > 0)) { let nx = 0; for (const p of X) if (p.v > 0) { p.v -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vx *= 1 - dt * 1.4; p.vz *= 1 - dt * 1.4; } for (let i = 0; i < NX; i++) { const p = X[i], s = p.v > 0 ? p.tam * Math.min(1, p.v / p.V * 1.8) : 0; nx += s > 0; planta(chispas, i, p.x || 0, p.y || 0, p.z || 0, s, s, s); } chispas.visible = nx > 0; if (nx) chispas.instanceMatrix.needsUpdate = true; }
     } else { cielo.visible = nubes.visible = false; }
 
     // camara
@@ -524,11 +579,11 @@ export function crearEscena(lienzo, { quieto = false, movil = false, acento, fig
     mundo.position.y = quieto ? 0 : Math.sin(T * .7) * .22;
     // viaje de los bloques
     if (m < 1) m = Math.min(1, m + real / dura); const e = suave(m); posa();
-    mundo.visible = destino === 'isla' && m >= 1; banda.visible = !mundo.visible; V.uM.value = m;
+    mundo.visible = destino === 'isla' && m >= 1; banda.visible = !mundo.visible; V.uM.value = m; for (let i = 0; i < 5; i++) luces[i].visible = mundo.visible && (NIVEL[nivel].luz || !i);
     banda.position.y = mundo.position.y; banda.rotation.set(mezcla(rot0.x, rot1.x, e), mezcla(rot0.y, rot1.y, e), mezcla(rot0.z, rot1.z, e));
     if (destino !== 'isla' && !api.agarrado) { giroD = Math.atan2(Math.sin(giroD), Math.cos(giroD)); if (Math.abs(giro - giroD) > 3.2) giro = giroD; giroD *= Math.exp(-dt * 1.6); }
     // luz: los trabajos llevan luz blanca y su color por detras, sea la hora que sea en la isla
-    const kc = quieto || cam0.az === undefined ? 1 : 1 - Math.exp(-real * 4.4), esIsla = destino === 'isla'; bl = mezcla(bl, esIsla ? 0 : .9, kc);
+    const kc = quieto || cam0.az === undefined ? 1 : 1 - Math.exp(-real * 5.4), esIsla = destino === 'isla'; bl = mezcla(bl, esIsla ? 0 : .9, kc);
     cLuz.lerp(plano.luz && !esIsla ? C.set(plano.luz) : luzA.contra, kc); iLuz = mezcla(iLuz, esIsla ? luzA.contraI : 3.4, kc); contra.color.copy(cLuz); contra.intensity = iLuz;
     hemi.color.lerp(C.set('#cfd4ff'), bl); hemi.groundColor.lerp(C.set('#3a3550'), bl); hemi.intensity = mezcla(hemi.intensity, 1.7, bl); sol.color.lerp(C.set('#ffffff'), bl); sol.intensity = mezcla(sol.intensity, 2.2, bl); sol.position.lerp(P.set(-12, 20, 24), bl);
     // camara: siempre va directa a su plano, venga de donde venga
@@ -546,19 +601,33 @@ export function crearEscena(lienzo, { quieto = false, movil = false, acento, fig
       cam.updateMatrixWorld(); o.updateMatrixWorld(); P.set(xr, -yr, .5).unproject(cam).sub(cam.position).normalize(); S.copy(P).multiplyScalar(-cam.position.dot(P)).add(cam.position);
       o.worldToLocal(S); P.transformDirection(IM.copy(o.matrixWorld).invert()); u.set(S.x, S.y, S.z, u.w); d.set(P.x, P.y, P.z, g);
     }
-    // si va justo, primero baja la resolucion, luego quita sombras y por ultimo avisa para quitar desenfoques
-    if (activo && T > 1) {
-      med += real; if (++nf >= 8 && med > 1.1) {
-        const c = med / nf; if (c > .024 && nivel < 4) { nivel = c > .07 ? 4 : c > .04 ? Math.max(3, nivel + 1) : nivel + 1; pr = pr0 * [1, .85, .85, .7, .55][nivel]; r3.setPixelRatio(pr); if (nivel > 1) sol.castShadow = false; api.mide(); alBajar?.(nivel); }
-        nf = med = 0;
-      }
+    if (sol.castShadow && ++cuadro % NIVEL[nivel].som === 0) r3.shadowMap.needsUpdate = true;
+    if (tibia === 1 && !activo) {
+      tibia = 2; const a = mundo.visible, b = banda.visible; mundo.visible = true; banda.visible = false; luces.forEach((l, i) => { l.visible = NIVEL[nivel].luz || !i; });
+      r3.setScissorTest(true); r3.setScissor(0, 0, 2, 2); r3.shadowMap.needsUpdate = sol.castShadow; r3.render(esc, cam); r3.setScissorTest(false);
+      mundo.visible = a; banda.visible = b; luces.forEach((l) => { l.visible = false; }); r3.shadowMap.needsUpdate = sol.castShadow;
     }
-    if (sol.castShadow && (++cuadro % 2 === 0 || cuadro < 4)) r3.shadowMap.needsUpdate = true;
     r3.render(esc, cam);
+    // si de verdad va justo se baja un punto. Se mira la mediana para que un tiron suelto no cuente
+    if (activo && salta1 > 8) lentas.push(hueco); else salta1 = activo ? salta1 + 1 : 0;
+    if (lentas.length >= 40) {
+      const md = lentas.sort((a, b) => a - b)[20]; lentas = [];
+      if (md > 23 && nivel < 3 && revisado < 4) { revisado++; if (cuesta() > 9) baja(nivel + 1); }
+    }
+  }
+  async function baja(n) { listo = false; ponNivel(n); alBajar?.(n); await prepara(); listo = true; parado = true; salta1 = 0; viva(1.5); }
+  // arranque: se prepara, se mide y se empieza a dibujar
+  async function arranca() {
+    ponNivel(movil ? 1 : 0); api.mide(); await prepara();
+    cuesta(); let ms = cuesta(); if (ms < 20) ms = Math.min(ms, cuesta());
+    const n = ms > 34 ? 3 : ms > 15 ? 2 : ms > 8 || movil ? 1 : 0;
+    if (n !== nivel) { ponNivel(n); await prepara(); }
+    api.coste = Math.round(ms * 10) / 10; listo = true; ant = ahoraMismo(); viva(5); alBajar?.(nivel);
   }
   // si la grafica se cae, no se cae la pagina: se espera a que vuelva
   lienzo.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); visible = false; });
-  lienzo.addEventListener('webglcontextrestored', () => { visible = true; ant = performance.now(); nivel = Math.max(nivel, 1); api.mide(); });
-  const obs = new ResizeObserver(() => api.mide()); obs.observe(lienzo); api.mide(); requestAnimationFrame(paso);
+  lienzo.addEventListener('webglcontextrestored', () => { visible = true; baja(Math.max(nivel, 1)); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) viva(2); });
+  const obs = new ResizeObserver(() => { if (listo && (lienzo.clientWidth !== ancho || lienzo.clientHeight !== alto)) api.mide(); }); obs.observe(lienzo); api.arranca = arranca;
   return api;
 }

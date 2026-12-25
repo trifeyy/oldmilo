@@ -14,7 +14,6 @@
   const mezcla = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(', ')})`;
   const parte = (t) => t.split('|')[EN ? 1 : 0];
   let isla = null, F = null, S = [], sec = null, fija = false;
-  if (!quieto) root.classList.add('pf-snap');
 
   // 1. Titulos: las palabras suben una a una
   all('.pf-h').forEach((h) => {
@@ -80,9 +79,9 @@
     const ac = acento(), id = sec.id, P = PLANO[id], osc = (c, a, b) => [mezcla(c, [18, 12, 26], a), mezcla(c, [12, 10, 20], b)];
     const C = { 'sobre-mi': ['#a8641c', '#241019'], ahora: ['#17707c', '#081f2d'], piezas: ['#5136c4', '#120d33'], fondos: ['#a3285d', '#210a1e'], 'p-vyrex': ['#6d3be0', '#1a0c3a'], 'p-pixelario': ['#1f5fc4', '#0a1836'], 'p-trabajo': ['#8d2f86', '#210b27'] }[id]
       || (P.f === 'pack' ? osc(pack, 0.42, 0.86) : P.f === 'isla' ? HORA[puesta.hora] || osc(ac, 0.6, 0.9) : osc(ac, 0.5, 0.9));
-    $('cielo').style.setProperty('--ga', C[0]);
-    $('cielo').style.setProperty('--gb', C[1]);
-    $('cielo').style.setProperty('--gx', estrecho.matches || sec.classList.contains('is-centro') || P.f.startsWith('ola') ? '50%' : sec.classList.contains('is-der') ? '30%' : '70%');
+    const x = estrecho.matches || sec.classList.contains('is-centro') || P.f.startsWith('ola') ? 0.5 : sec.classList.contains('is-der') ? 0.3 : 0.7;
+    if (isla) return isla.cielo(C[0], C[1], x);
+    $('cielo').style.cssText = `--ga:${C[0]};--gb:${C[1]};--gx:${x * 100}%`;
   };
 
   // 4. La isla: la configuracion del visitante y la postal del atardecer
@@ -110,7 +109,7 @@
   let tApunta = 0;
 
   // 5. Ir a una seccion. Si esta lejos no se pasa por las de en medio: el texto se apaga, los bloques van directos y aparece lo nuevo
-  let espera = 0;
+  let espera = 0, tSig = 0;
   const pon = (s, ya) => {
     clearTimeout(espera);
     const antes = sec;
@@ -124,6 +123,9 @@
       if (s.id === 'p-plugins' && !tocado && antes !== s) setTimeout(() => { if (sec === s && !tocado) lanza('/evento oro'); }, 1500);
     };
     if (ya || fija) mira(); else espera = setTimeout(mira, 60);
+    // la figura de la seccion siguiente se prepara en un rato libre
+    clearTimeout(tSig);
+    tSig = setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { const n = S[S.indexOf(sec) + 1]; if (n && isla) isla.adelanta(PLANO[n.id].f); }), 1500);
   };
   const lee = () => {
     pend = false;
@@ -168,7 +170,7 @@
       scrollTo({ top: s.offsetTop, behavior: 'instant' });
       pon(s);
       suelta = setTimeout(() => { root.classList.remove('salta'); suelta = setTimeout(() => { fija = false; lee(); }, 200); }, 20);
-    }, quieto ? 0 : 170);
+    }, quieto ? 0 : 110);
   };
   window.irA = ir;
   document.addEventListener('click', (e) => {
@@ -179,10 +181,14 @@
     ir(a.hash.slice(1));
   });
   addEventListener('popstate', () => ir(donde(), false));
-  let tam = 0;
+  let tam = 0, anchoV = innerWidth, altoV = innerHeight;
   // al llegar la letra de los titulos cambian las medidas
   document.fonts?.addEventListener?.('loadingdone', () => dispatchEvent(new Event('resize')));
-  addEventListener('resize', () => { clearTimeout(tam); tam = setTimeout(() => { largas(); if (sec) { isla?.ve(planoDe(sec)); cielo(); } pide(); }, 120); });
+  addEventListener('resize', (e) => {
+    // en el movil la barra del navegador cambia el alto al bajar: no hay que recolocar nada
+    if (e.isTrusted && !fino && innerWidth === anchoV && Math.abs(innerHeight - altoV) < 160) return;
+    anchoV = innerWidth; altoV = innerHeight;
+    clearTimeout(tam); tam = setTimeout(() => { largas(); if (sec) { isla?.ve(planoDe(sec)); cielo(); } pide(); }, 120); });
 
   // 6. Pestañas
   const pestanas = (id, alCambiar) => {
@@ -412,20 +418,26 @@ lado.getScore("Monedas").setScore(saldo);`, () => { $('board').classList.toggle(
     if (n === 'v') return { L: F.letraV(), brillo: 0.32 };
     return { L: F.letraM(hex()), brillo: 0.35 };
   };
-  const empieza = () => Promise.all([import(url('js/escena.js?v=c5525c06')), import(url('js/formas.js?v=c5525c06')), skin().then((x) => { sk = x; }), ponCapa(), lamina(color)]).then(([{ crearEscena }, f]) => {
+  const empieza = () => Promise.all([import(url('js/escena.js?v=86c105c3')), import(url('js/formas.js?v=86c105c3')), skin().then((x) => { sk = x; }), ponCapa(), lamina(color)]).then(([{ crearEscena }, f]) => {
     F = f;
     let color0 = hex();
-    isla = window.isla = crearEscena(lienzo, { quieto, movil: !fino, acento: color0, figura, alBajar: (n) => root.classList.toggle('ligera', n > 1) });
+    isla = window.isla = crearEscena(lienzo, { quieto, movil: !fino, acento: color0, figura, alBajar: (n) => root.classList.toggle('floja', n > 1) });
     isla.al('moneda', () => { monedas++; tabla(); });
     // al entrar: la M se convierte en lo que toque
     const s = sec, P = planoDe(s);
     if (PLANO[s.id].f === 'isla') ponMundo(s.id);
-    if (!quieto && P.forma !== 'm') { isla.ve({ ...P, forma: 'm', luz: hex() }, true); setTimeout(() => { if (sec === s) isla.ve(planoDe(s)); }, 650); } else isla.ve(P, true);
-    if (sec !== s) pon(sec);
-    lienzo.classList.add('is-on');
+    isla.ve(quieto ? P : { ...P, forma: 'm', luz: hex() }, true);
+    cielo();
+    const noche = () => isla.noche(root.dataset.sky === 'noche');
+    noche();
+    new MutationObserver(noche).observe(root, { attributes: true, attributeFilter: ['data-sky'] });
+    isla.arranca().then(() => {
+      lienzo.classList.add('is-on');
+      setTimeout(() => { isla.ve(planoDe(sec)); cielo(); }, isla.nivel() ? 0 : 320);
+    });
     skinNueva().catch(() => { });
     // la isla se prepara cuando hay un momento libre
-    (window.requestIdleCallback || ((q) => setTimeout(q, 1500)))(() => { if (!hecha) { ponMundo('portfolio'); tabla(); } }, { timeout: 4000 });
+    (window.requestIdleCallback || ((q) => setTimeout(q, 1500)))(() => { if (!hecha) { ponMundo('portfolio'); tabla(); isla.calienta(); } }, { timeout: 4000 });
     new MutationObserver(() => { const c = hex(); if (c !== color0) { color0 = c; isla.acento(c); cielo(); isla.ve(planoDe(sec)); } }).observe(root, { attributes: true, attributeFilter: ['style'] });
     // con un dialogo abierto no hace falta dibujar
     new MutationObserver(() => isla.pausa(document.querySelector('main').inert)).observe(document.querySelector('main'), { attributes: true, attributeFilter: ['inert'] });
@@ -448,7 +460,7 @@ lado.getScore("Monedas").setScore(saldo);`, () => { $('board').classList.toggle(
     const GUION = [['hora', 'atardecer'], ['bioma', 'cerezo'], ['tamano', 5], ['hora', 'dia'], ['bioma', 'desierto'], ['clima', 'nieve'], ['bioma', 'nevado'], ['hora', 'noche'], ['tamano', 3], ['clima', 'despejado'], ['bioma', 'pradera']];
     let g = 0;
     if (!quieto) setInterval(() => {
-      if (tocado || document.hidden || isla.enVuelo() || !['portfolio', 'p-configurador'].includes(sec.id)) return;
+      if (tocado || document.hidden || isla.enVuelo() || isla.nivel() || !['portfolio', 'p-configurador'].includes(sec.id)) return;
       const [k, v] = GUION[g++ % GUION.length];
       aplica({ [k]: v }, k);
     }, 5200);

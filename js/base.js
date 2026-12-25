@@ -69,8 +69,8 @@ const CONFIG = {
       for (let i = 0; i < (gifts.snow === 'mas' ? 60 : 26); i++) {
         const f = document.createElement('i');
         const s = 2 + Math.random() * 3.5;
-        f.style.cssText = `left:${Math.random() * 100}%;animation-duration:${9 + Math.random() * 10}s;animation-delay:${-Math.random() * 18}s`;
-        f.innerHTML = `<b style="width:${s}px;height:${s}px;opacity:${0.35 + Math.random() * 0.5};animation-duration:${3 + Math.random() * 3}s;animation-delay:${-Math.random() * 4}s"></b>`;
+        f.style.cssText = `left:${Math.random() * 100}%;animation-duration:${9 + Math.random() * 10}s,${3 + Math.random() * 3}s;animation-delay:${-Math.random() * 18}s,${-Math.random() * 4}s`;
+        f.innerHTML = `<b style="width:${s}px;height:${s}px;opacity:${0.35 + Math.random() * 0.5}"></b>`;
         snow.appendChild(f);
       }
       document.body.appendChild(snow);
