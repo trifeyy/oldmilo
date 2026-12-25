@@ -2,7 +2,7 @@
 // 1. Paginas: primero la red; sin conexion, la ultima copia guardada
 // 2. Estilos, scripts e imagenes: se sirven al instante desde la cache y se actualizan por detras
 // 3. Descargas grandes (packs y fondos 4K) no se guardan
-const CACHE = 'om-977e6198';
+const CACHE = 'om-48f81c2d';
 const SKIP = /\/(descargas)\/|\/fondos\/(fondo|navidad)-[^/]*\.png$|\.zip$/i;
 
 self.addEventListener('install', (e) => {

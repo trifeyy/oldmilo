@@ -180,6 +180,8 @@
   });
   addEventListener('popstate', () => ir(donde(), false));
   let tam = 0;
+  // al llegar la letra de los titulos cambian las medidas
+  document.fonts?.addEventListener?.('loadingdone', () => dispatchEvent(new Event('resize')));
   addEventListener('resize', () => { clearTimeout(tam); tam = setTimeout(() => { largas(); if (sec) { isla?.ve(planoDe(sec)); cielo(); } pide(); }, 120); });
 
   // 6. Pestañas
@@ -390,7 +392,10 @@ lado.getScore("Monedas").setScore(saldo);`, () => { $('board').classList.toggle(
   setTimeout(() => { pon(ini, true); lee(); }, 30);
 
   const lienzo = $('lienzo');
-  const skin = async () => await imagen('https://mc-heads.net/skin/oldmilo') || imagen(url('sobre/skin-oldmilo.png'));
+  const skin = () => imagen(url('sobre/skin-oldmilo.png'));
+  // si la he cambiado en Minecraft, entra la nueva, pero la pagina no espera por ella
+  const huella = (b) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0); return x.getImageData(0, 0, 64, 64).data.join(); };
+  const skinNueva = () => imagen('https://mc-heads.net/skin/oldmilo').then((b) => { if (b && b.width === 64 && b.height === 64 && (!sk || huella(b) !== huella(sk))) { sk = b; isla.renueva('yo'); } });
   let sk = null, capa = null;
   const ponCapa = async () => { capa = await imagen(url(gifts.cape ? `sobre/capas/${gifts.cape}.png` : 'sobre/capa.png')); };
   // cada figura se dibuja la primera vez que hace falta
@@ -407,7 +412,7 @@ lado.getScore("Monedas").setScore(saldo);`, () => { $('board').classList.toggle(
     if (n === 'v') return { L: F.letraV(), brillo: 0.32 };
     return { L: F.letraM(hex()), brillo: 0.35 };
   };
-  const empieza = () => Promise.all([import(url('js/escena.js?v=977e6198')), import(url('js/formas.js?v=977e6198')), skin().then((x) => { sk = x; }), ponCapa(), lamina(color)]).then(([{ crearEscena }, f]) => {
+  const empieza = () => Promise.all([import(url('js/escena.js?v=48f81c2d')), import(url('js/formas.js?v=48f81c2d')), skin().then((x) => { sk = x; }), ponCapa(), lamina(color)]).then(([{ crearEscena }, f]) => {
     F = f;
     let color0 = hex();
     isla = window.isla = crearEscena(lienzo, { quieto, movil: !fino, acento: color0, figura, alBajar: (n) => root.classList.toggle('ligera', n > 1) });
@@ -418,6 +423,7 @@ lado.getScore("Monedas").setScore(saldo);`, () => { $('board').classList.toggle(
     if (!quieto && P.forma !== 'm') { isla.ve({ ...P, forma: 'm', luz: hex() }, true); setTimeout(() => { if (sec === s) isla.ve(planoDe(s)); }, 650); } else isla.ve(P, true);
     if (sec !== s) pon(sec);
     lienzo.classList.add('is-on');
+    skinNueva().catch(() => { });
     // la isla se prepara cuando hay un momento libre
     (window.requestIdleCallback || ((q) => setTimeout(q, 1500)))(() => { if (!hecha) { ponMundo('portfolio'); tabla(); } }, { timeout: 4000 });
     new MutationObserver(() => { const c = hex(); if (c !== color0) { color0 = c; isla.acento(c); cielo(); isla.ve(planoDe(sec)); } }).observe(root, { attributes: true, attributeFilter: ['style'] });
