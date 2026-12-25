@@ -418,7 +418,7 @@ lado.getScore("Monedas").setScore(saldo);`, () => { $('board').classList.toggle(
     if (n === 'v') return { L: F.letraV(), brillo: 0.32 };
     return { L: F.letraM(hex()), brillo: 0.35 };
   };
-  const empieza = () => Promise.all([import(url('js/escena.js?v=86c105c3')), import(url('js/formas.js?v=86c105c3')), skin().then((x) => { sk = x; }), ponCapa(), lamina(color)]).then(([{ crearEscena }, f]) => {
+  const empieza = () => Promise.all([import(url('js/escena.js?v=9c7fde6f')), import(url('js/formas.js?v=9c7fde6f')), skin().then((x) => { sk = x; }), ponCapa(), lamina(color)]).then(([{ crearEscena }, f]) => {
     F = f;
     let color0 = hex();
     isla = window.isla = crearEscena(lienzo, { quieto, movil: !fino, acento: color0, figura, alBajar: (n) => root.classList.toggle('floja', n > 1) });
