@@ -49,7 +49,7 @@
           const sx = from.width / to.width, sy = from.height / to.height;
           const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
           pc.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, borderRadius: '18px' }, { transform: 'none', borderRadius: '14px' }],
-            { duration: 700, easing: 'cubic-bezier(0.22, 1.2, 0.36, 1)' });
+            { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
         }
         v.querySelector('.viewer-close').focus();
       });
@@ -59,7 +59,7 @@
     const close = () => {
       v.classList.remove('is-open');
       document.querySelector('main')?.removeAttribute('inert');
-      cierra = setTimeout(() => { v.hidden = true; }, reduceMotion ? 0 : 320);
+      cierra = setTimeout(() => { v.hidden = true; }, reduceMotion ? 0 : 170);
       lastFocus?.focus?.();
     };
 
@@ -67,10 +67,10 @@
       const next = (cur + d + walls.length) % walls.length;
       if (reduceMotion) { cur = next; fill(next); return; }
       const out = [{ transform: 'none', opacity: 1 }, { transform: `translateX(${-d * 60}px) scale(0.96)`, opacity: 0 }];
-      Promise.all([pc, ph].map((el) => el.animate(out, { duration: 200, easing: 'ease-in', fill: 'forwards' }).finished)).then(() => {
+      Promise.all([pc, ph].map((el) => el.animate(out, { duration: 110, easing: 'ease-in', fill: 'forwards' }).finished)).then(() => {
         cur = next; fill(next);
         [pc, ph].forEach((el, k) => el.animate([{ transform: `translateX(${d * 60}px) scale(0.96)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
-          { duration: 520, delay: k * 60, easing: 'cubic-bezier(0.22, 1.2, 0.36, 1)', fill: 'forwards' }));
+          { duration: 260, delay: k * 20, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }));
       });
     };
 

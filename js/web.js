@@ -418,7 +418,7 @@ lado.getScore("Monedas").setScore(saldo);`, () => { $('board').classList.toggle(
     if (n === 'v') return { L: F.letraV(), brillo: 0.32 };
     return { L: F.letraM(hex()), brillo: 0.35 };
   };
-  const empieza = () => Promise.all([import(url('js/escena.js?v=9c7fde6f')), import(url('js/formas.js?v=9c7fde6f')), skin().then((x) => { sk = x; }), ponCapa(), lamina(color)]).then(([{ crearEscena }, f]) => {
+  const empieza = () => Promise.all([import(url('js/escena.js?v=7660d802')), import(url('js/formas.js?v=7660d802')), skin().then((x) => { sk = x; }), ponCapa(), lamina(color)]).then(([{ crearEscena }, f]) => {
     F = f;
     let color0 = hex();
     isla = window.isla = crearEscena(lienzo, { quieto, movil: !fino, acento: color0, figura, alBajar: (n) => root.classList.toggle('floja', n > 1) });
@@ -440,7 +440,15 @@ lado.getScore("Monedas").setScore(saldo);`, () => { $('board').classList.toggle(
     (window.requestIdleCallback || ((q) => setTimeout(q, 1500)))(() => { if (!hecha) { ponMundo('portfolio'); tabla(); isla.calienta(); } }, { timeout: 4000 });
     new MutationObserver(() => { const c = hex(); if (c !== color0) { color0 = c; isla.acento(c); cielo(); isla.ve(planoDe(sec)); } }).observe(root, { attributes: true, attributeFilter: ['style'] });
     // con un dialogo abierto no hace falta dibujar
-    new MutationObserver(() => isla.pausa(document.querySelector('main').inert)).observe(document.querySelector('main'), { attributes: true, attributeFilter: ['inert'] });
+    // al cerrarla, el 3D espera a que la ventana se haya ido
+    let tVent = 0;
+    const cambiaVentana = () => {
+      const si = document.querySelector('main').inert;
+      clearTimeout(tVent);
+      root.classList.toggle('ventana', si);
+      if (si) isla.pausa(true); else tVent = setTimeout(() => isla.pausa(false), 180);
+    };
+    new MutationObserver(cambiaVentana).observe(document.querySelector('main'), { attributes: true, attributeFilter: ['inert'] });
     document.addEventListener('click', (e) => { if (e.target.closest('button.advent-use')) setTimeout(() => ponCapa().then(() => isla.renueva('yo')), 60); });
     if (!quieto) {
       addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || on) isla.raton(e.clientX, e.clientY); }, { passive: true });

@@ -2346,8 +2346,17 @@ html:not([data-vista="port"]) .w-solo-port, html[data-vista="port"] .w-solo-web 
 @media (min-width: 1000px) and (max-width: 1240px) { .w-lados { grid-template-columns: minmax(0, 30vw) minmax(0, 30vw); } .w-dato { padding: 14px 16px; } .w-dato b { font-size: 16.5px; } .w-d { font-size: 13.5px; } .pf-g { padding: 18px; } .w-dato, .w-serv { padding: 14px 16px; } }
 @media (min-width: 1000px) and (max-height: 780px) { .pf-s { padding-top: 74px; padding-bottom: 22px; gap: 14px; } .pf-col { gap: 12px; } .pf-g { padding: 16px; } .w-panel { gap: 11px; } .w-lista li { padding: 7px 0; } .w-dato, .w-serv { padding: 12px 16px; } .w-lados { gap: 10px; } .w-hero .avatar-wrap { display: none; } .pf-ficha { gap: 11px; } }
 
-/* el desenfoque solo al abrir una ventana, con el 3D parado, y solo en ordenador */
-@media (hover: hover) and (min-width: 1000px) { .dialog-overlay, .viewer, .cmdk { backdrop-filter: blur(6px); } }
+/* ventanas: sin desenfoques, que se rehacian en cada imagen, y todo entra a la vez */
+.dialog-overlay { background: rgba(6, 6, 10, 0.82); transition: opacity 0.14s ease, visibility 0.14s; }
+.dialog { background: rgb(20, 19, 26); filter: none; transform: translateY(10px) scale(0.98); transition: transform 0.2s var(--expo), opacity 0.14s ease; }
+.dialog > *, .dialog-overlay.open .dialog > *:nth-child(n) { opacity: 1; transform: none; transition-delay: 0s; }
+.dialog > * { transition: none; }
+.cmdk { background: rgba(6, 6, 10, 0.74); transition: opacity 0.12s ease; }
+.cmdk-panel { background: rgb(18, 18, 24); transition: transform 0.16s var(--expo); }
+.viewer { background: rgba(6, 6, 10, 0.95); transition: opacity 0.16s ease; }
+.viewer-phone { transition: transform 0.32s var(--expo) 0.05s, opacity 0.16s ease 0.05s; }
+.viewer-info { transition: opacity 0.16s ease 0.05s, transform 0.28s var(--expo) 0.05s; }
+.ventana .snow i, .ventana .pf-band ul { animation-play-state: paused !important; }
 
 /* ---- pantallas grandes */
 @media (min-width: 1700px) and (min-height: 900px) { .pf-col, .w-ancho, .w-lados, .w-cab, .w-fondo { zoom: 1.18; } .pf-s > .w-fotos { width: calc(100vw - 2 * max(var(--pad), 76px) - 640px); } .w-fondo { width: min(34vw, 62vh); } }
