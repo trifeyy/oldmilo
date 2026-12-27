@@ -57,7 +57,6 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 <script>
 (() => {
   const FIN = Date.parse('2026-12-28T18:00:00+01:00');
-  const RED = 'https://ntfy.sh/raya-';
   const LINEAS = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   const DIBUJO = {
     X: '<svg class="x" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 16l68 68M84 16L16 84"/></svg>',
@@ -70,7 +69,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   // n: partida, t: tablero, e: quien empieza, p: victorias de X, de O y empates
   const nuevo = () => ({ n: 1, t: '---------', e: 'X', p: [0, 0, 0] });
   let s = nuevo();
-  let sala = '', yo = '', dentro = false, enviando = false, canal = null;
+  let sala = '', yo = '', dentro = false, canales = [], reloj = 0, desde = 0;
 
   const otro = (q) => (q === 'X' ? 'O' : 'X');
   const puestas = (t) => t.replace(/-/g, '').length;
@@ -89,7 +88,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
   function pinta() {
     const l = linea(s.t), acaba = fin(s.t), q = turno(s);
-    const espera = !!sala && (yo !== q || enviando);
+    const espera = !!sala && yo !== q;
     casillas.forEach((b, i) => {
       const f = s.t[i];
       if (b.dataset.f !== f) { b.dataset.f = f; b.innerHTML = DIBUJO[f] || ''; }
@@ -114,26 +113,10 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
     $('pasar').hidden = !sala || dentro || yo !== 'X';
   }
 
-  async function manda(e) {
-    const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
-    try {
-      const r = await fetch(RED + sala + '/publish?message=' + encodeURIComponent(JSON.stringify(e)), { cache: 'no-store', signal: c.signal });
-      if (r.ok) return '';
-      return r.status === 429 ? 'Demasiadas jugadas seguidas. Espera un poco o jugad en el mismo móvil.' : 'No se ha enviado. Prueba otra vez.';
-    } catch { return 'No se ha enviado. Mira tu conexión y prueba otra vez.'; } finally { clearTimeout(t); }
-  }
-
-  async function cambia(sig) {
-    if (enviando) return;
-    const antes = s;
-    s = sig;
-    if (!sala) { pinta(); return; }
-    enviando = true; pinta();
-    const mal = await manda(sig);
-    enviando = false;
-    if (mal && s === sig) s = antes;
-    nota(mal);
+  function cambia(sig) {
+    s = sig; desde = Date.now();
     pinta();
+    if (sala) empuja();
   }
 
   function pon(i) {
@@ -146,37 +129,148 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   const vale = (e) => e && Number.isInteger(e.n) && e.n > 0 && /^[-XO]{9}$/.test(e.t) && (e.e === 'X' || e.e === 'O')
     && Array.isArray(e.p) && e.p.length === 3 && e.p.every((k) => Number.isInteger(k) && k >= 0);
 
-  function llega(ev) {
+  const masNueva = (a, b) => !b || a.n > b.n || (a.n === b.n && puestas(a.t) > puestas(b.t));
+
+  // ---- las jugadas van por varios servicios a la vez: con que llegue por uno, vale
+  function llega(c, txt) {
     let e;
-    try { e = JSON.parse(JSON.parse(ev.data).message); } catch { return; }
-    if (e && e.hola === 'O') { if (yo === 'X' && !dentro) { dentro = true; nota('Ya está dentro. ¡A jugar!'); pinta(); } return; }
+    try { e = JSON.parse(txt); } catch { return; }
+    if (e && e.hola === 'O') { if (yo === 'X') dentro = true; avisa(); pinta(); return; }
     if (!vale(e)) return;
+    e = { n: e.n, t: e.t, e: e.e, p: e.p };
+    if (masNueva(e, c.visto)) c.visto = e;
     if (e.t.includes('O') || e.n > 1) dentro = true;
-    if (e.n > s.n || (e.n === s.n && puestas(e.t) > puestas(s.t))) { s = { n: e.n, t: e.t, e: e.e, p: e.p }; nota(''); }
-    pinta();
+    if (masNueva(e, s)) s = e;
+    avisa(); pinta();
   }
 
-  function conecta() {
-    if (canal) canal.close();
-    canal = new EventSource(RED + sala + '/sse?since=all');
-    canal.onmessage = llega;
-    canal.onopen = () => { if ($('nota').textContent === 'Reconectando') nota(''); };
-    canal.onerror = () => nota('Reconectando');
+  // manda la partida por cada servicio que aun no la tenga
+  function empuja() {
+    const ya = Date.now(), clave = s.n + s.t;
+    for (const c of canales) {
+      if (!c.listo) continue;
+      if (yo === 'O' && !c.hola) { c.hola = true; c.manda('h', '{"hola":"O"}'); }
+      if (s.n === 1 && !puestas(s.t)) continue;
+      if (!masNueva(s, c.visto) || (c.clave === clave && ya - c.hora < c.pausa)) continue;
+      c.clave = clave; c.hora = ya;
+      c.manda('s', JSON.stringify(s));
+    }
+    avisa();
   }
+
+  function avisa() {
+    if (!sala) return;
+    const hay = canales.some((c) => c.listo), llegada = canales.some((c) => c.visto && !masNueva(s, c.visto));
+    const vacia = s.n === 1 && !puestas(s.t), t = Date.now() - desde;
+    if (!hay) nota(t > 9000 ? 'No conecta desde esta red. Prueba con datos en vez de wifi.' : 'Conectando');
+    else if (!vacia && !llegada && t > 2500) nota('Enviando la jugada');
+    else if (yo === 'X' && !dentro) nota('Pásale el enlace a la otra persona. Tú eres X.');
+    else nota('Conectado');
+  }
+
+  const listo = (c) => { c.listo = true; setTimeout(empuja, 600); avisa(); };
+
+  function porNtfy() {
+    const c = { nombre: 'ntfy', listo: false, visto: null, hora: 0, pausa: 9000 }, u = 'https://ntfy.sh/raya-' + sala;
+    const es = new EventSource(u + '/sse?since=all');
+    es.onopen = () => listo(c);
+    es.onerror = () => { c.listo = false; avisa(); };
+    es.onmessage = (ev) => { try { llega(c, JSON.parse(ev.data).message); } catch {} };
+    c.manda = (k, x) => { fetch(u, { method: 'POST', mode: 'no-cors', body: x }).catch(() => {}); };
+    c.cierra = () => es.close();
+    return c;
+  }
+
+  function porMqtt(url) {
+    const c = { nombre: url.split('/')[2], listo: false, visto: null, hora: 0, pausa: 4000 }, tema = 'raya3/' + sala + '/';
+    const cod = new TextEncoder(), dec = new TextDecoder();
+    let ws, resto = new Uint8Array(0), latido = 0, vuelve = 0, tope = 0, veces = 0, fuera = false;
+    const texto = (x) => { const b = cod.encode(x); return [b.length >> 8, b.length & 255, ...b]; };
+    const trama = (tipo, cuerpo) => {
+      const l = []; let n = cuerpo.length;
+      do { let d = n & 127; n >>= 7; if (n) d |= 128; l.push(d); } while (n);
+      return new Uint8Array([tipo, ...l, ...cuerpo]);
+    };
+    const envia = (tipo, cuerpo) => { if (ws.readyState === 1) ws.send(trama(tipo, cuerpo)); };
+    const trata = (tipo, d) => {
+      if (tipo >> 4 === 2) { if (d[1] === 0) envia(0x82, [0, 1, ...texto(tema + '#'), 0]); else ws.close(); }
+      else if (tipo >> 4 === 9) { veces = 0; clearTimeout(tope); latido = setInterval(() => envia(0xc0, []), 25000); listo(c); }
+      else if (tipo >> 4 === 3) { const n = d[0] * 256 + d[1] + 2; llega(c, dec.decode(d.slice(n + (tipo & 6 ? 2 : 0)))); }
+    };
+    const abre = () => {
+      resto = new Uint8Array(0);
+      try { ws = new WebSocket(url, 'mqtt'); } catch { return; }
+      ws.binaryType = 'arraybuffer';
+      tope = setTimeout(() => ws.close(), 9000);
+      ws.onopen = () => envia(0x10, [...texto('MQTT'), 4, 2, 0, 60, ...texto('r3' + Math.random().toString(36).slice(2, 14))]);
+      ws.onmessage = (ev) => {
+        const m = new Uint8Array(ev.data), j = new Uint8Array(resto.length + m.length);
+        j.set(resto); j.set(m, resto.length); resto = j;
+        for (;;) {
+          let n = 0, k = 1, por = 1;
+          for (;;) { if (k >= resto.length) return; const d = resto[k++]; n += (d & 127) * por; por *= 128; if (d < 128) break; if (k > 4) { ws.close(); return; } }
+          if (resto.length < k + n) return;
+          const tipo = resto[0], cuerpo = resto.slice(k, k + n);
+          resto = resto.slice(k + n);
+          trata(tipo, cuerpo);
+        }
+      };
+      ws.onclose = () => {
+        clearInterval(latido); clearTimeout(tope); c.listo = false;
+        if (fuera) return;
+        avisa(); vuelve = setTimeout(abre, Math.min(15000, 1200 * 2 ** veces++));
+      };
+    };
+    c.manda = (k, x) => envia(0x31, [...texto(tema + k), ...cod.encode(x)]);
+    c.cierra = () => { fuera = true; clearTimeout(vuelve); if (ws) ws.close(); };
+    abre();
+    return c;
+  }
+
+  const MQTT = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
+
+  function conecta() {
+    canales.forEach((c) => c.cierra());
+    clearInterval(reloj);
+    desde = Date.now();
+    canales = [porNtfy(), ...MQTT.map(porMqtt)];
+    reloj = setInterval(empuja, 1500);
+    avisa();
+  }
+
+  // ---- quien es quien: el que crea la partida es X y el que abre el enlace es O
+  const guarda = (donde, k, v) => { try { if (v === undefined) return donde().getItem(k); donde().setItem(k, v); } catch {} return null; };
+  const LOCAL = () => localStorage, PESTANA = () => sessionStorage;
+  let vecinas = null;
 
   function entra(id, soy) {
     sala = id; yo = soy; s = nuevo(); dentro = soy === 'O';
-    try { localStorage.setItem('raya-' + id, soy); } catch {}
+    guarda(PESTANA, 'raya-' + id, soy);
+    if (soy === 'X') guarda(LOCAL, 'raya-' + id, 'X');
+    if (vecinas) vecinas.close();
+    if (window.BroadcastChannel) {
+      vecinas = new BroadcastChannel('raya-' + id);
+      vecinas.onmessage = (ev) => { if (ev.data === 'quien' && yo === 'X') vecinas.postMessage('X'); };
+    }
     conecta(); pinta();
   }
 
+  // si la partida ya esta abierta en otra pestaña de este navegador, esta juega con O
+  const hayOtra = (id) => new Promise((ok) => {
+    if (!window.BroadcastChannel) { ok(false); return; }
+    const c = new BroadcastChannel('raya-' + id), fin = (v) => { c.close(); ok(v); };
+    c.onmessage = (ev) => { if (ev.data === 'X') fin(true); };
+    c.postMessage('quien');
+    setTimeout(() => fin(false), 250);
+  });
+
   async function pasa() {
-    const url = location.href;
+    const url = location.origin + location.pathname + '?v=2#' + sala;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try { await navigator.share({ title: '3 en raya', url }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
-    try { await navigator.clipboard.writeText(url); nota('Enlace copiado. Pásaselo y ya está.'); }
-    catch { nota('Copia el enlace de la barra del navegador y pásaselo.'); }
+    try { await navigator.clipboard.writeText(url); $('pasar').textContent = 'Enlace copiado'; setTimeout(() => { $('pasar').textContent = 'Pasar el enlace'; }, 2000); }
+    catch { prompt('Copia este enlace y pásaselo', url); }
   }
 
   $('otra').addEventListener('click', () => cambia({ n: s.n + 1, t: '---------', e: otro(s.e), p: s.p }));
@@ -185,16 +279,14 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
     const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (k) => 'abcdefghijkmnpqrstuvwxyz23456789'[k % 32]).join('');
     history.replaceState(null, '', '#' + id);
     entra(id, 'X');
-    nota('Pásale el enlace a la otra persona. Tú eres X.');
   });
 
-  function porEnlace() {
+  async function porEnlace() {
     const id = location.hash.slice(1);
     if (!/^[a-z0-9]{12}$/.test(id) || id === sala) return;
-    let soy = null;
-    try { soy = localStorage.getItem('raya-' + id); } catch {}
+    let soy = guarda(PESTANA, 'raya-' + id);
+    if (!soy) soy = guarda(LOCAL, 'raya-' + id) === 'X' && !(await hayOtra(id)) ? 'X' : 'O';
     entra(id, soy === 'X' ? 'X' : 'O');
-    if (soy !== 'X' && soy !== 'O') manda({ hola: 'O' });
   }
   addEventListener('hashchange', porEnlace);
   // al volver a la pestaña se pide lo que haya pasado mientras tanto
@@ -202,6 +294,13 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
   pinta();
   porEnlace();
+
+  if (new URLSearchParams(location.search).has('estado')) {
+    const d = document.createElement('p');
+    d.id = 'diag'; d.style.cssText = 'font-size:12px;white-space:pre-line;color:#b9bccb';
+    $('juego').append(d);
+    setInterval(() => { d.textContent = canales.map((c) => `${c.nombre}: ${c.listo ? 'conectado' : 'no'}${c.visto ? ', ha llegado ' + c.visto.t : ''}`).join('\n'); }, 500);
+  }
 })();
 </script>
 </body>
