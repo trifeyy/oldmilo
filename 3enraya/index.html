@@ -117,7 +117,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   async function manda(e) {
     const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
     try {
-      const r = await fetch(RED + sala, { method: 'POST', body: JSON.stringify(e), signal: c.signal });
+      const r = await fetch(RED + sala + '/publish?message=' + encodeURIComponent(JSON.stringify(e)), { cache: 'no-store', signal: c.signal });
       if (r.ok) return '';
       return r.status === 429 ? 'Demasiadas jugadas seguidas. Espera un poco o jugad en el mismo móvil.' : 'No se ha enviado. Prueba otra vez.';
     } catch { return 'No se ha enviado. Mira tu conexión y prueba otra vez.'; } finally { clearTimeout(t); }
