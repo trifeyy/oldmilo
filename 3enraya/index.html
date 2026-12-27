@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 en raya</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#12131a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312131a'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%23ff6a45' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { min-height: 100svh; display: grid; place-items: center; padding: 20px; background: #12131a; color: #fff; font: 500 16px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-align: center; }
+main { width: min(100%, 380px, 50svh); min-width: 260px; }
+h1 { margin: 0 0 14px; font-size: 24px; }
+.marca { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.marca div { padding: 8px 4px; border-radius: 12px; background: #1d1f29; color: #b9bccb; font-size: 13px; }
+.marca b { display: block; color: #fff; font-size: 22px; line-height: 1.2; }
+.marca .toca { background: #2d303f; color: #fff; }
+#estado { min-height: 24px; margin: 0 0 14px; font-size: 17px; font-weight: 650; }
+#tabla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#tabla button { aspect-ratio: 1; padding: 0; border: 0; border-radius: 16px; background: #1d1f29; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#tabla button:disabled { cursor: default; }
+#tabla svg { display: block; width: 56%; margin: auto; fill: none; stroke-width: 11; stroke-linecap: round; }
+#tabla .x { stroke: #ff6a45; }
+#tabla .o { stroke: #58b8ff; }
+#tabla .gana { background: #383c4f; }
+@media (hover: hover) { #tabla button:enabled:hover { background: #282b38; } .b:hover { filter: brightness(1.12); } }
+.pie { min-height: 60px; }
+.b { display: block; width: 100%; min-height: 48px; margin-top: 12px; padding: 0 16px; border: 0; border-radius: 14px; background: #1d1f29; color: #fff; font: inherit; font-weight: 650; cursor: pointer; touch-action: manipulation; }
+.b.si { background: #fff; color: #12131a; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#nota { min-height: 20px; margin: 12px 0 0; color: #b9bccb; font-size: 14px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>3 en raya</h1>
+  <div id="juego">
+    <div class="marca">
+      <div id="mx"><span>X</span><b>0</b></div>
+      <div><span>Empates</span><b id="me">0</b></div>
+      <div id="mo"><span>O</span><b>0</b></div>
+    </div>
+    <p id="estado" role="status"></p>
+    <div id="tabla"></div>
+    <div class="pie">
+    <button class="b si" id="otra" type="button" hidden>Otra partida</button>
+    <button class="b" id="online" type="button">Jugar en dos móviles</button>
+    <button class="b si" id="pasar" type="button" hidden>Pasar el enlace</button>
+    </div>
+    <p id="nota"></p>
+  </div>
+</main>
+<script>
+(() => {
+  const FIN = Date.parse('2026-12-28T18:00:00+01:00');
+  const RED = 'https://ntfy.sh/raya-';
+  const LINEAS = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  const DIBUJO = {
+    X: '<svg class="x" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 16l68 68M84 16L16 84"/></svg>',
+    O: '<svg class="o" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="37"/></svg>'
+  };
+  const $ = (id) => document.getElementById(id);
+
+  if (Date.now() > FIN) { $('juego').textContent = 'Este juego ya no está disponible.'; return; }
+
+  // n: partida, t: tablero, e: quien empieza, p: victorias de X, de O y empates
+  const nuevo = () => ({ n: 1, t: '---------', e: 'X', p: [0, 0, 0] });
+  let s = nuevo();
+  let sala = '', yo = '', dentro = false, enviando = false, canal = null;
+
+  const otro = (q) => (q === 'X' ? 'O' : 'X');
+  const puestas = (t) => t.replace(/-/g, '').length;
+  const turno = (e) => (puestas(e.t) % 2 ? otro(e.e) : e.e);
+  const linea = (t) => LINEAS.find(([a, b, c]) => t[a] !== '-' && t[a] === t[b] && t[b] === t[c]);
+  const fin = (t) => !!linea(t) || !t.includes('-');
+  const nota = (x) => { $('nota').textContent = x; };
+
+  const casillas = Array.from({ length: 9 }, (_, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.addEventListener('click', () => pon(i));
+    $('tabla').append(b);
+    return b;
+  });
+
+  function pinta() {
+    const l = linea(s.t), acaba = fin(s.t), q = turno(s);
+    const espera = !!sala && (yo !== q || enviando);
+    casillas.forEach((b, i) => {
+      const f = s.t[i];
+      if (b.dataset.f !== f) { b.dataset.f = f; b.innerHTML = DIBUJO[f] || ''; }
+      b.disabled = f !== '-' || acaba || espera;
+      b.classList.toggle('gana', !!l && l.includes(i));
+      b.setAttribute('aria-label', `Fila ${Math.floor(i / 3) + 1}, columna ${i % 3 + 1}: ${f === '-' ? 'vacía' : f}`);
+    });
+    $('mx').querySelector('b').textContent = s.p[0];
+    $('mo').querySelector('b').textContent = s.p[1];
+    $('me').textContent = s.p[2];
+    $('mx').querySelector('span').textContent = yo === 'X' ? 'Tú (X)' : 'X';
+    $('mo').querySelector('span').textContent = yo === 'O' ? 'Tú (O)' : 'O';
+    $('mx').classList.toggle('toca', !acaba && q === 'X');
+    $('mo').classList.toggle('toca', !acaba && q === 'O');
+    let x;
+    if (l) x = sala ? (s.t[l[0]] === yo ? '¡Has ganado!' : 'Has perdido') : `¡Gana ${s.t[l[0]]}!`;
+    else if (acaba) x = 'Empate';
+    else x = sala ? (q === yo ? 'Te toca' : 'Le toca a la otra persona') : `Turno de ${q}`;
+    $('estado').textContent = x;
+    $('otra').hidden = !acaba;
+    $('online').hidden = !!sala || acaba;
+    $('pasar').hidden = !sala || dentro || yo !== 'X';
+  }
+
+  async function manda(e) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+    try {
+      const r = await fetch(RED + sala, { method: 'POST', body: JSON.stringify(e), signal: c.signal });
+      if (r.ok) return '';
+      return r.status === 429 ? 'Demasiadas jugadas seguidas. Espera un poco o jugad en el mismo móvil.' : 'No se ha enviado. Prueba otra vez.';
+    } catch { return 'No se ha enviado. Mira tu conexión y prueba otra vez.'; } finally { clearTimeout(t); }
+  }
+
+  async function cambia(sig) {
+    if (enviando) return;
+    const antes = s;
+    s = sig;
+    if (!sala) { pinta(); return; }
+    enviando = true; pinta();
+    const mal = await manda(sig);
+    enviando = false;
+    if (mal && s === sig) s = antes;
+    nota(mal);
+    pinta();
+  }
+
+  function pon(i) {
+    if (s.t[i] !== '-' || fin(s.t) || (sala && yo !== turno(s))) return;
+    const q = turno(s), t = s.t.slice(0, i) + q + s.t.slice(i + 1), p = s.p.slice();
+    if (linea(t)) p[q === 'X' ? 0 : 1]++; else if (!t.includes('-')) p[2]++;
+    cambia({ ...s, t, p });
+  }
+
+  const vale = (e) => e && Number.isInteger(e.n) && e.n > 0 && /^[-XO]{9}$/.test(e.t) && (e.e === 'X' || e.e === 'O')
+    && Array.isArray(e.p) && e.p.length === 3 && e.p.every((k) => Number.isInteger(k) && k >= 0);
+
+  function llega(ev) {
+    let e;
+    try { e = JSON.parse(JSON.parse(ev.data).message); } catch { return; }
+    if (e && e.hola === 'O') { if (yo === 'X' && !dentro) { dentro = true; nota('Ya está dentro. ¡A jugar!'); pinta(); } return; }
+    if (!vale(e)) return;
+    if (e.t.includes('O') || e.n > 1) dentro = true;
+    if (e.n > s.n || (e.n === s.n && puestas(e.t) > puestas(s.t))) { s = { n: e.n, t: e.t, e: e.e, p: e.p }; nota(''); }
+    pinta();
+  }
+
+  function conecta() {
+    if (canal) canal.close();
+    canal = new EventSource(RED + sala + '/sse?since=all');
+    canal.onmessage = llega;
+    canal.onopen = () => { if ($('nota').textContent === 'Reconectando') nota(''); };
+    canal.onerror = () => nota('Reconectando');
+  }
+
+  function entra(id, soy) {
+    sala = id; yo = soy; s = nuevo(); dentro = soy === 'O';
+    try { localStorage.setItem('raya-' + id, soy); } catch {}
+    conecta(); pinta();
+  }
+
+  async function pasa() {
+    const url = location.href;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: '3 en raya', url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); nota('Enlace copiado. Pásaselo y ya está.'); }
+    catch { nota('Copia el enlace de la barra del navegador y pásaselo.'); }
+  }
+
+  $('otra').addEventListener('click', () => cambia({ n: s.n + 1, t: '---------', e: otro(s.e), p: s.p }));
+  $('pasar').addEventListener('click', pasa);
+  $('online').addEventListener('click', () => {
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (k) => 'abcdefghijkmnpqrstuvwxyz23456789'[k % 32]).join('');
+    history.replaceState(null, '', '#' + id);
+    entra(id, 'X');
+    nota('Pásale el enlace a la otra persona. Tú eres X.');
+  });
+
+  function porEnlace() {
+    const id = location.hash.slice(1);
+    if (!/^[a-z0-9]{12}$/.test(id) || id === sala) return;
+    let soy = null;
+    try { soy = localStorage.getItem('raya-' + id); } catch {}
+    entra(id, soy === 'X' ? 'X' : 'O');
+    if (soy !== 'X' && soy !== 'O') manda({ hola: 'O' });
+  }
+  addEventListener('hashchange', porEnlace);
+  // al volver a la pestaña se pide lo que haya pasado mientras tanto
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && sala) conecta(); });
+
+  pinta();
+  porEnlace();
+})();
+</script>
+</body>
+</html>
