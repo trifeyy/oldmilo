@@ -69,7 +69,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   // n: partida, t: tablero, e: quien empieza, p: victorias de X, de O y empates
   const nuevo = () => ({ n: 1, t: '---------', e: 'X', p: [0, 0, 0] });
   let s = nuevo();
-  let sala = '', yo = '', dentro = false, canales = [], reloj = 0, desde = 0;
+  let sala = '', yo = '', dentro = false, canales = [], reloj = 0, desde = 0, aMano = false;
 
   const otro = (q) => (q === 'X' ? 'O' : 'X');
   const puestas = (t) => t.replace(/-/g, '').length;
@@ -110,7 +110,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
     $('estado').textContent = x;
     $('otra').hidden = !acaba;
     $('online').hidden = !!sala || acaba;
-    $('pasar').hidden = !sala || dentro || yo !== 'X';
+    botonPasar();
   }
 
   function cambia(sig) {
@@ -158,14 +158,26 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
     avisa();
   }
 
+  // si la jugada no sale por ningun servicio, se puede mandar en el propio enlace
+  const vacia = () => s.n === 1 && !puestas(s.t);
+  const llegada = () => vacia() || canales.some((c) => c.visto && !masNueva(s, c.visto));
+  const atascada = () => !!sala && !llegada() && (fin(s.t) || yo !== turno(s)) && Date.now() - desde > (aMano ? 1500 : 6000);
+
+  function botonPasar() {
+    const mal = atascada();
+    $('pasar').hidden = !sala || !(mal || (yo === 'X' && !dentro));
+    if (!$('pasar').dataset.fijo) $('pasar').textContent = mal ? 'Mandar la jugada por enlace' : 'Pasar el enlace';
+  }
+
   function avisa() {
     if (!sala) return;
-    const hay = canales.some((c) => c.listo), llegada = canales.some((c) => c.visto && !masNueva(s, c.visto));
-    const vacia = s.n === 1 && !puestas(s.t), t = Date.now() - desde;
-    if (!hay) nota(t > 9000 ? 'No conecta desde esta red. Prueba con datos en vez de wifi.' : 'Conectando');
-    else if (!vacia && !llegada && t > 2500) nota('Enviando la jugada');
+    const hay = canales.some((c) => c.listo), t = Date.now() - desde;
+    if (atascada()) nota('Esta red no deja enviar. Mándasela por enlace o prueba con datos en vez de wifi.');
+    else if (!hay) nota(t > 9000 ? 'No conecta desde esta red. Prueba con datos en vez de wifi.' : 'Conectando');
+    else if (!llegada() && t > 2500) nota('Enviando la jugada');
     else if (yo === 'X' && !dentro) nota('Pásale el enlace a la otra persona. Tú eres X.');
     else nota('Conectado');
+    botonPasar();
   }
 
   const listo = (c) => { c.listo = true; setTimeout(empuja, 600); avisa(); };
@@ -265,11 +277,12 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   });
 
   async function pasa() {
-    const url = location.origin + location.pathname + '?v=2#' + sala;
+    const url = location.origin + location.pathname + '?v=3#' + sala + (vacia() ? '' : ['', otro(yo), s.n, s.t.replace(/-/g, '_'), s.e, ...s.p].join('-'));
+    if (atascada()) aMano = true;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try { await navigator.share({ title: '3 en raya', url }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
-    try { await navigator.clipboard.writeText(url); $('pasar').textContent = 'Enlace copiado'; setTimeout(() => { $('pasar').textContent = 'Pasar el enlace'; }, 2000); }
+    try { await navigator.clipboard.writeText(url); $('pasar').dataset.fijo = '1'; $('pasar').textContent = 'Enlace copiado'; setTimeout(() => { delete $('pasar').dataset.fijo; botonPasar(); }, 2000); }
     catch { prompt('Copia este enlace y pásaselo', url); }
   }
 
@@ -282,11 +295,21 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   });
 
   async function porEnlace() {
-    const id = location.hash.slice(1);
-    if (!/^[a-z0-9]{12}$/.test(id) || id === sala) return;
-    let soy = guarda(PESTANA, 'raya-' + id);
-    if (!soy) soy = guarda(LOCAL, 'raya-' + id) === 'X' && !(await hayOtra(id)) ? 'X' : 'O';
-    entra(id, soy === 'X' ? 'X' : 'O');
+    const m = location.hash.slice(1).match(/^([a-z0-9]{12})(?:-([XO])-(\d{1,4})-([XO_]{9})-([XO])-(\d{1,4})-(\d{1,4})-(\d{1,4}))?$/);
+    if (!m) return;
+    const id = m[1];
+    if (id !== sala) {
+      let soy = m[2] || guarda(PESTANA, 'raya-' + id);
+      if (!soy) soy = guarda(LOCAL, 'raya-' + id) === 'X' && !(await hayOtra(id)) ? 'X' : 'O';
+      entra(id, soy === 'X' ? 'X' : 'O');
+    }
+    if (!m[2]) return;
+    // el enlace trae la partida dentro
+    history.replaceState(null, '', '#' + id);
+    const e = { n: +m[3], t: m[4].replace(/_/g, '-'), e: m[5], p: [+m[6], +m[7], +m[8]] };
+    if (vale(e) && masNueva(e, s)) s = e;
+    dentro = true; aMano = !canales.some((c) => c.visto);
+    pinta();
   }
   addEventListener('hashchange', porEnlace);
   // al volver a la pestaña se pide lo que haya pasado mientras tanto
